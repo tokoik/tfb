@@ -1,25 +1,23 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include "gg.h"
+// 補助ライブラリ
+#include "Gg.h"
 
-/*
-** 点の数
-*/
+// 補助ライブラリの名前空間
+using namespace gg;
+
+// 点の数
 #define POINTS 100000
 
-/*
-** シェーダ
-*/
-#include "shader.h"
-static GLuint shader;
+// シェーダ
+static GgShader *shader;
 
 /*
 ** 変換行列
 */
-#include "Matrix.h"
-static Matrix projectionMatrix;
-static Matrix modelviewMatrix;
+static GgMatrix projectionMatrix;
+static GgMatrix modelviewMatrix;
 static GLint transformMatrixLocation;
 
 /*
@@ -32,8 +30,7 @@ static GLint motionLocation;
 /*
 **トラックボール処理
 */
-#include "Trackball.h"
-static Trackball trackball;
+static GgTrackball trackball;
 
 /*
 ** 画面表示
@@ -47,10 +44,10 @@ static void display(void)
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // シェーダプログラムの適用
-  glUseProgram(shader);
+  glUseProgram(shader->get());
 
   // uniform 変数 transformMatrix に変換行列を設定
-  Matrix transformMatrix = projectionMatrix * modelviewMatrix * trackball.get();
+  GgMatrix transformMatrix = projectionMatrix * modelviewMatrix * trackball.get();
   glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, transformMatrix.get());
 
   // attribute 変数 point に頂点属性を設定
@@ -115,7 +112,7 @@ static void resize(int w, int h)
   glViewport(0, 0, w, h);
 
   // 透視投影変換行列
-  projectionMatrix.loadPerspective(DEG_TO_RAD(30.0f), (GLfloat)w / (GLfloat)h, 3.0f, 7.0f);
+  projectionMatrix.loadPerspective(GG_DEG_TO_RAD(30.0f), (GLfloat)w / (GLfloat)h, 3.0f, 7.0f);
 
   // トラックボールする範囲
   trackball.region(w, h);
@@ -196,16 +193,16 @@ static void init(void)
   ggInit();
 
   // シェーダーのソースファイルの読み込み
-  shader = loadShader("simple.vert", "simple.frag");
+  shader = new GgShader("simple.vert", "simple.frag");
 
   // uniform 変数 transformMatrix の場所の取得
-  transformMatrixLocation = glGetUniformLocation(shader, "transformMatrix");
+  transformMatrixLocation = glGetUniformLocation(shader->get(), "transformMatrix");
 
   // attribute 変数 point の場所の取得
-  pointLocation = glGetAttribLocation(shader, "point");
+  pointLocation = glGetAttribLocation(shader->get(), "point");
 
   // attribute 変数 motion の場所の取得
-  motionLocation = glGetAttribLocation(shader, "motion");
+  motionLocation = glGetAttribLocation(shader->get(), "motion");
 
   // 視野変換行列の設定
   modelviewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);

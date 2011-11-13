@@ -1,7 +1,7 @@
 CPPFLAGS = -I/usr/X11R6/include -DX11 -Wall
-LDLIBS = -L/usr/X11R6/lib -lglut -lGLU -lGL -lGLEW -lm
-TARGETS = tfb
-OBJECTS = main.o gg.o shader.o Matrix.o Trackball.o
+LDLIBS	= -L/usr/X11R6/lib -lglut -lGLU -lGL -lGLEW -lm
+OBJECTS	= $(subst .cpp,.o,$(wildcard *.cpp))
+TARGET	= tfb
 
 $(TARGETS): $(OBJECTS)
 	$(CXX) $(CFLAGS) -o $@ $(OBJECTS) $(LDLIBS)
