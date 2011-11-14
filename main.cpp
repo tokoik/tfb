@@ -192,8 +192,11 @@ static void init(void)
   // ゲームグラフィックス特論の都合にもとづく初期化
   ggInit();
 
+  // Transform Feedback する varying 変数
+  const static char *varyings[] = { "position", "velocity" };
+
   // シェーダーのソースファイルの読み込み
-  shader = new GgShader("simple.vert", "simple.frag");
+  shader = new GgShader("simple.vert", "simple.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
 
   // uniform 変数 transformMatrix の場所の取得
   transformMatrixLocation = glGetUniformLocation(shader->get(), "transformMatrix");

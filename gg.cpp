@@ -2,23 +2,23 @@
 ** ゲームグラフィックス特論用補助プログラム
 **
 
-  Copyright (c) 2011 Kohe Tokoi. All Rights Reserved.
- 
-  Permission is hereby granted, free of charge,  to any person obtaining a copy 
-  of this software and associated documentation files (the "Software"), to deal 
-  in the Software without restriction,  including without limitation the rights 
-  to use, copy,  modify, merge,  publish, distribute,  sublicense,  and/or sell 
-  copies or substantial portions of the Software.
-  
-  The above  copyright notice  and this permission notice  shall be included in 
-  all copies or substantial portions of the Software.
-  
-  THE SOFTWARE  IS PROVIDED "AS IS",  WITHOUT WARRANTY OF ANY KIND,  EXPRESS OR 
-  IMPLIED,  INCLUDING  BUT  NOT LIMITED  TO THE WARRANTIES  OF MERCHANTABILITY, 
-  FITNESS  FOR  A PARTICULAR PURPOSE  AND NONINFRINGEMENT.  IN  NO EVENT  SHALL 
-  KOHE TOKOI  BE LIABLE FOR ANY CLAIM,  DAMAGES OR OTHER LIABILITY,  WHETHER IN 
-  AN ACTION  OF CONTRACT,  TORT  OR  OTHERWISE,  ARISING  FROM,  OUT OF  OR  IN 
-  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Copyright (c) 2011 Kohe Tokoi. All Rights Reserved.
+
+Permission is hereby granted, free of charge,  to any person obtaining a copy 
+of this software and associated documentation files (the "Software"), to deal 
+in the Software without restriction,  including without limitation the rights 
+to use, copy,  modify, merge,  publish, distribute,  sublicense,  and/or sell 
+copies or substantial portions of the Software.
+
+The above  copyright notice  and this permission notice  shall be included in 
+all copies or substantial portions of the Software.
+
+THE SOFTWARE  IS PROVIDED "AS IS",  WITHOUT WARRANTY OF ANY KIND,  EXPRESS OR 
+IMPLIED,  INCLUDING  BUT  NOT LIMITED  TO THE WARRANTIES  OF MERCHANTABILITY, 
+FITNESS  FOR  A PARTICULAR PURPOSE  AND NONINFRINGEMENT.  IN  NO EVENT  SHALL 
+KOHE TOKOI  BE LIABLE FOR ANY CLAIM,  DAMAGES OR OTHER LIABILITY,  WHETHER IN 
+AN ACTION  OF CONTRACT,  TORT  OR  OTHERWISE,  ARISING  FROM,  OUT OF  OR  IN 
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 **
 */
@@ -106,7 +106,7 @@ void gg::ggError(const char *msg)
   if (error != GL_NO_ERROR)
   {
     if (msg) std::cerr << msg << ": ";
-  
+
     switch (error)
     {
     case GL_INVALID_ENUM:
@@ -203,7 +203,7 @@ void gg::GgMatrix::multiply(GLfloat *c, const GLfloat *a, const GLfloat *b) cons
   for (int i = 0; i < 16; ++i)
   {
     int j = i & 3, k = i & ~3;
-    
+
     c[i] = a[0 + j] * b[k + 0] + a[4 + j] * b[k + 1] + a[8 + j] * b[k + 2] + a[12 + j] * b[k + 3];
   }
 }
@@ -217,7 +217,7 @@ gg::GgMatrix &gg::GgMatrix::loadIdentity(void)
   array[ 6] = array[ 7] = array[ 8] = array[ 9] =
   array[11] = array[12] = array[13] = array[14] = 0.0f;
   array[ 0] = array[ 5] = array[10] = array[15] = 1.0f;
-  
+
   return *this;
 }
 
@@ -233,7 +233,7 @@ gg::GgMatrix &gg::GgMatrix::loadTranslate(GLfloat x, GLfloat y, GLfloat z, GLflo
   array[ 1] = array[ 2] = array[ 3] = array[ 4] =
   array[ 6] = array[ 7] = array[ 8] = array[ 9] =
   array[11] = 0.0f;
-  
+
   return *this;
 }
 
@@ -249,7 +249,7 @@ gg::GgMatrix &gg::GgMatrix::loadScale(GLfloat x, GLfloat y, GLfloat z, GLfloat w
   array[ 1] = array[ 2] = array[ 3] = array[ 4] =
   array[ 6] = array[ 7] = array[ 8] = array[ 9] =
   array[11] = array[12] = array[13] = array[14] = 0.0f;
-  
+
   return *this;
 }
 
@@ -260,12 +260,12 @@ gg::GgMatrix &gg::GgMatrix::loadRotateX(GLfloat a)
 {
   GLfloat c = cos(a);
   GLfloat s = sin(a);
-  
+
   array[ 0] = 1.0f; array[ 1] = 0.0f; array[ 2] = 0.0f; array[ 3] = 0.0f;
   array[ 4] = 0.0f; array[ 5] = c;    array[ 6] = s;    array[ 7] = 0.0f;
   array[ 8] = 0.0f; array[ 9] = -s;   array[10] = c;    array[11] = 0.0f;
   array[12] = 0.0f; array[13] = 0.0f; array[14] = 0.0f; array[15] = 1.0f;
-  
+
   return *this;
 }
 
@@ -276,12 +276,12 @@ gg::GgMatrix &gg::GgMatrix::loadRotateY(GLfloat a)
 {
   GLfloat c = cos(a);
   GLfloat s = sin(a);
-  
+
   array[ 0] = c;    array[ 1] = 0.0f; array[ 2] = -s;   array[ 3] = 0.0f;
   array[ 4] = 0.0f; array[ 5] = 1.0f; array[ 6] = 0.0f; array[ 7] = 0.0f;
   array[ 8] = s;    array[ 9] = 0.0f; array[10] = c;    array[11] = 0.0f;
   array[12] = 0.0f; array[13] = 0.0f; array[14] = 0.0f; array[15] = 1.0f;
-  
+
   return *this;
 }
 
@@ -292,12 +292,12 @@ gg::GgMatrix &gg::GgMatrix::loadRotateZ(GLfloat a)
 {
   GLfloat c = cos(a);
   GLfloat s = sin(a);
-  
+
   array[ 0] = c;    array[ 1] = s;    array[ 2] = 0.0f; array[ 3] = 0.0f;
   array[ 4] = -s;   array[ 5] = c;    array[ 6] = 0.0f; array[ 7] = 0.0f;
   array[ 8] = 0.0f; array[ 9] = 0.0f; array[10] = 1.0f; array[11] = 0.0f;
   array[12] = 0.0f; array[13] = 0.0f; array[14] = 0.0f; array[15] = 1.0f;
-  
+
   return *this;
 }
 
@@ -307,7 +307,7 @@ gg::GgMatrix &gg::GgMatrix::loadRotateZ(GLfloat a)
 gg::GgMatrix &gg::GgMatrix::loadRotate(GLfloat x, GLfloat y, GLfloat z, GLfloat a)
 {
   GLfloat d = sqrt(x * x + y * y + z * z);
-  
+
   if (d > 0.0f)
   {
     GLfloat l  = x / d, m  = y / d, n  = z / d;
@@ -315,28 +315,28 @@ gg::GgMatrix &gg::GgMatrix::loadRotate(GLfloat x, GLfloat y, GLfloat z, GLfloat 
     GLfloat lm = l * m, mn = m * n, nl = n * l;
     GLfloat c = cos(a), c1 = 1.0f - c;
     GLfloat s = sin(a);
-    
+
     array[ 0] = (1.0f - l2) * c + l2;
     array[ 1] = lm * c1 + n * s;
     array[ 2] = nl * c1 - m * s;
     array[ 3] = 0.0f;
-    
+
     array[ 4] = lm * c1 - n * s;
     array[ 5] = (1.0f - m2) * c + m2;
     array[ 6] = mn * c1 + l * s;
     array[ 7] = 0.0f;
-    
+
     array[ 8] = nl * c1 + m * s;
     array[ 9] = mn * c1 - l * s;
     array[10] = (1.0f - n2) * c + n2;
     array[11] = 0.0f;
-    
+
     array[12] = 0.0f;
     array[13] = 0.0f;
     array[14] = 0.0f;
     array[15] = 1.0f;
   }
-  
+
   return *this;
 }
 
@@ -361,7 +361,7 @@ gg::GgMatrix &gg::GgMatrix::loadTranspose(const GgMatrix &m)
   array[13] = m.array[ 7];
   array[14] = m.array[11];
   array[15] = m.array[15];
-  
+
   return *this;
 }
 
@@ -372,12 +372,12 @@ gg::GgMatrix &gg::GgMatrix::loadInvert(const GgMatrix &m)
 {
   GLfloat lu[20], *plu[4];
   const GLfloat *marray = m.array;
-  
+
   // j 行の要素の値の絶対値の最大値を plu[j][4] に求める
   for (int j = 0; j < 4; ++j)
   {
     GLfloat max = fabs(*(plu[j] = lu + 5 * j) = *(marray++));
-    
+
     for (int i = 0; ++i < 4;)
     {
       GLfloat a = fabs(plu[j][i] = *(marray++));
@@ -386,13 +386,13 @@ gg::GgMatrix &gg::GgMatrix::loadInvert(const GgMatrix &m)
     if (max == 0.0f) return *this;
     plu[j][4] = 1.0f / max;
   }
-  
+
   // ピボットを考慮した LU 分解
   for (int j = 0; j < 4; ++j)
   {
     GLfloat max = fabs(plu[j][j] * plu[j][4]);
     int i = j;
-    
+
     for (int k = j; ++k < 4;)
     {
       GLfloat a = fabs(plu[k][j] * plu[k][4]);
@@ -417,7 +417,7 @@ gg::GgMatrix &gg::GgMatrix::loadInvert(const GgMatrix &m)
       }
     }
   }
-  
+
   // LU 分解から逆行列を求める
   for (int k = 0; k < 4; ++k)
   {
@@ -443,7 +443,7 @@ gg::GgMatrix &gg::GgMatrix::loadInvert(const GgMatrix &m)
       array[i * 4 + k] /= plu[i][i];
     }
   }
-  
+
   return *this;
 }
 
@@ -463,7 +463,7 @@ gg::GgMatrix &gg::GgMatrix::loadNormal(const GgMatrix &m)
   array[10] = m.array[ 0] * m.array[ 5] - m.array[ 1] * m.array[ 4];
   array[ 3] = array[ 7] = array[11] = array[12] = array[13] = array[14] = 0.0f;
   array[15] = 1.0f;
-  
+
   return *this;
 }
 
@@ -473,7 +473,7 @@ gg::GgMatrix &gg::GgMatrix::loadNormal(const GgMatrix &m)
 gg::GgMatrix &gg::GgMatrix::loadLookat(GLfloat ex, GLfloat ey, GLfloat ez, GLfloat tx, GLfloat ty, GLfloat tz, GLfloat ux, GLfloat uy, GLfloat uz)
 {
   GLfloat l;
-  
+
   // z 軸 = e - t
   tx = ex - tx;
   ty = ey - ty;
@@ -483,31 +483,31 @@ gg::GgMatrix &gg::GgMatrix::loadLookat(GLfloat ex, GLfloat ey, GLfloat ez, GLflo
   array[ 2] = tx / l;
   array[ 6] = ty / l;
   array[10] = tz / l;
-  
+
   // x 軸 = u x z 軸
   tx = uy * array[10] - uz * array[ 6];
   ty = uz * array[ 2] - ux * array[10];
   tz = ux * array[ 6] - uy * array[ 2];
-	l = sqrt(tx * tx + ty * ty + tz * tz);
+  l = sqrt(tx * tx + ty * ty + tz * tz);
   if (l == 0.0f) return *this;
   array[ 0] = tx / l;
   array[ 4] = ty / l;
   array[ 8] = tz / l;
-  
+
   // y 軸 = z 軸 x x 軸
   array[ 1] = array[ 6] * array[ 8] - array[10] * array[ 4];
   array[ 5] = array[10] * array[ 0] - array[ 2] * array[ 8];
   array[ 9] = array[ 2] * array[ 4] - array[ 6] * array[ 0];
-  
+
   // 平行移動
   array[12] = -(ex * array[ 0] + ey * array[ 4] + ez * array[ 8]);
   array[13] = -(ex * array[ 1] + ey * array[ 5] + ez * array[ 9]);
   array[14] = -(ex * array[ 2] + ey * array[ 6] + ez * array[10]);
-  
+
   // 残り
   array[ 3] = array[ 7] = array[11] = 0.0f;
   array[15] = 1.0f;
-  
+
   return *this;
 }
 
@@ -519,7 +519,7 @@ gg::GgMatrix &gg::GgMatrix::loadOrthogonal(GLfloat left, GLfloat right, GLfloat 
   GLfloat dx = right - left;
   GLfloat dy = top - bottom;
   GLfloat dz = zFar - zNear;
-  
+
   if (dx != 0.0f && dy != 0.0f && dz != 0.0f)
   {
     array[ 0] =  2.0f / dx;
@@ -532,7 +532,7 @@ gg::GgMatrix &gg::GgMatrix::loadOrthogonal(GLfloat left, GLfloat right, GLfloat 
     array[ 1] = array[ 2] = array[ 3] = array[ 4] =
     array[ 6] = array[ 7] = array[ 8] = array[ 9] = array[11] = 0.0f;
   }
-  
+
   return *this;
 }
 
@@ -544,7 +544,7 @@ gg::GgMatrix &gg::GgMatrix::loadFrustum(GLfloat left, GLfloat right, GLfloat bot
   GLfloat dx = right - left;
   GLfloat dy = top - bottom;
   GLfloat dz = zFar - zNear;
-  
+
   if (dx != 0.0f && dy != 0.0f && dz != 0.0f)
   {
     array[ 0] =  2.0f * zNear / dx;
@@ -557,7 +557,7 @@ gg::GgMatrix &gg::GgMatrix::loadFrustum(GLfloat left, GLfloat right, GLfloat bot
     array[ 1] = array[ 2] = array[ 3] = array[ 4] =
     array[ 6] = array[ 7] = array[12] = array[13] = array[15] = 0.0f;
   }
-  
+
   return *this;
 }
 
@@ -567,11 +567,11 @@ gg::GgMatrix &gg::GgMatrix::loadFrustum(GLfloat left, GLfloat right, GLfloat bot
 gg::GgMatrix &gg::GgMatrix::loadPerspective(GLfloat fovy, GLfloat aspect, GLfloat zNear, GLfloat zFar)
 {
   GLfloat dz = zFar - zNear;
-  
+
   if (dz != 0.0f)
   {
     GLfloat f = 1.0f / tan(fovy * 0.5f);
-    
+
     array[ 0] = f / aspect;
     array[ 5] = f;
     array[10] = -(zFar + zNear) / dz;
@@ -581,7 +581,7 @@ gg::GgMatrix &gg::GgMatrix::loadPerspective(GLfloat fovy, GLfloat aspect, GLfloa
     array[ 6] = array[ 7] = array[ 8] = array[ 9] =
     array[12] = array[13] = array[15] = 0.0f;
   }
-  
+
   return *this;
 }
 
@@ -591,10 +591,10 @@ gg::GgMatrix &gg::GgMatrix::loadPerspective(GLfloat fovy, GLfloat aspect, GLfloa
 gg::GgMatrix &gg::GgMatrix::lookat(GLfloat ex, GLfloat ey, GLfloat ez, GLfloat tx, GLfloat ty, GLfloat tz, GLfloat ux, GLfloat uy, GLfloat uz)
 {
   GgMatrix m;
-  
+
   m.loadLookat(ex, ey, ez, tx, ty, tz, ux, uy, uz);
   multiply(m);
-  
+
   return *this;
 }
 
@@ -604,10 +604,10 @@ gg::GgMatrix &gg::GgMatrix::lookat(GLfloat ex, GLfloat ey, GLfloat ez, GLfloat t
 gg::GgMatrix &gg::GgMatrix::orthogonal(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar)
 {
   GgMatrix m;
-  
+
   m.loadOrthogonal(left, right, bottom, top, zNear, zFar);
   multiply(m);
-  
+
   return *this;
 }
 
@@ -617,10 +617,10 @@ gg::GgMatrix &gg::GgMatrix::orthogonal(GLfloat left, GLfloat right, GLfloat bott
 gg::GgMatrix &gg::GgMatrix::frustum(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar)
 {
   GgMatrix m;
-  
+
   m.loadFrustum(left, right, bottom, top, zNear, zFar);
   multiply(m);
-  
+
   return *this;
 }
 
@@ -630,10 +630,10 @@ gg::GgMatrix &gg::GgMatrix::frustum(GLfloat left, GLfloat right, GLfloat bottom,
 gg::GgMatrix &gg::GgMatrix::perspective(GLfloat fovy, GLfloat aspect, GLfloat zNear, GLfloat zFar)
 {
   GgMatrix m;
-  
+
   m.loadPerspective(fovy, aspect, zNear, zFar);
   multiply(m);
-  
+
   return *this;
 }
 
@@ -684,7 +684,7 @@ void gg::GgQuaternion::toMatrix(GLfloat *m, const GLfloat *q) const
   GLfloat xw = q[0] * q[3] * 2.0f;
   GLfloat yw = q[1] * q[3] * 2.0f;
   GLfloat zw = q[2] * q[3] * 2.0f;
-  
+
   m[ 0] = 1.0f - yy - zz;
   m[ 1] = xy + zw;
   m[ 2] = zx - yw;
@@ -704,7 +704,7 @@ void gg::GgQuaternion::toMatrix(GLfloat *m, const GLfloat *q) const
 void gg::GgQuaternion::toQuaternion(GLfloat *q, const GLfloat *m) const
 {
   GLfloat tr = m[0] + m[5] + m[10] + m[15];
-  
+
   if (tr > 0.0f)
   {
     q[3] = sqrt(tr) * 0.5f;
@@ -721,7 +721,7 @@ void gg::GgQuaternion::slerp(GLfloat *p, const GLfloat *q, const GLfloat *r, GLf
 {
   GLfloat qr = q[0] * r[0] + q[1] * r[1] + q[2] * r[2] + q[3] * r[3];
   GLfloat ss = 1.0f - qr * qr;
-  
+
   if (ss == 0.0f)
   {
     if (p != q)
@@ -739,7 +739,7 @@ void gg::GgQuaternion::slerp(GLfloat *p, const GLfloat *q, const GLfloat *r, GLf
     GLfloat pt = ph * t;
     GLfloat t1 = sin(pt) / sp;
     GLfloat t0 = sin(ph - pt) / sp;
-    
+
     p[0] = q[0] * t0 + r[0] * t1;
     p[1] = q[1] * t0 + r[1] * t1;
     p[2] = q[2] * t0 + r[2] * t1;
@@ -753,11 +753,11 @@ void gg::GgQuaternion::slerp(GLfloat *p, const GLfloat *q, const GLfloat *r, GLf
 gg::GgQuaternion &gg::GgQuaternion::loadRotate(GLfloat x, GLfloat y, GLfloat z, GLfloat a)
 {
   GLfloat l = x * x + y * y + z * z;
-  
+
   if (l != 0.0)
   {
     GLfloat s = sin(a *= 0.5f) / sqrt(l);
-    
+
     array[0] = x * s;
     array[1] = y * s;
     array[2] = z * s;
@@ -767,7 +767,7 @@ gg::GgQuaternion &gg::GgQuaternion::loadRotate(GLfloat x, GLfloat y, GLfloat z, 
     array[0] = array[1] = array[2] = 0.0f;
   }
   array[3] = cos(a);
-  
+
   return *this;
 }
 
@@ -793,7 +793,7 @@ GLfloat gg::GgQuaternion::norm(void) const
 gg::GgQuaternion gg::GgQuaternion::conjugate(void) const
 {
   GgQuaternion t(-this->array[0], -this->array[1], -this->array[2], this->array[3]);
-  
+
   return t;
 }
 
@@ -805,7 +805,7 @@ gg::GgQuaternion gg::GgQuaternion::invert(void) const
   GgQuaternion t = this->conjugate();
   GLfloat l = this->array[0] * this->array[0] + this->array[1] * this->array[1]
             + this->array[2] * this->array[2] + this->array[3] * this->array[3];
-  
+
   if (l > 0.0f)
   {
     t.array[0] /= l;
@@ -813,7 +813,7 @@ gg::GgQuaternion gg::GgQuaternion::invert(void) const
     t.array[2] /= l;
     t.array[3] /= l;
   }
-  
+
   return t;
 }
 
@@ -824,7 +824,7 @@ gg::GgQuaternion gg::GgQuaternion::normalize(void) const
 {
   GgQuaternion t = *this;
   GLfloat l = this->norm();
-  
+
   if (l > 0.0f)
   {
     t.array[0] /= l;
@@ -832,7 +832,7 @@ gg::GgQuaternion gg::GgQuaternion::normalize(void) const
     t.array[2] /= l;
     t.array[3] /= l;
   }
-  
+
   return t;
 }
 
@@ -843,10 +843,10 @@ void gg::GgTexture::load(const char *name, int width, int height, GLenum format)
 {
   // テクスチャの読み込み先
   char *image = 0;
-  
+
   // テクスチャファイルを開く
   std::ifstream file(name, std::ios::binary);
-  
+
   if (file.fail())
   {
     // 開けなかった
@@ -857,15 +857,15 @@ void gg::GgTexture::load(const char *name, int width, int height, GLenum format)
     // ファイルの末尾に移動し現在位置（＝ファイルサイズ）を得る
     file.seekg(0L, std::ios::end);
     GLsizei size = file.tellg();
-    
+
     // テクスチャサイズ分のメモリを確保する
     GLsizei maxsize = width * height * ((format == GL_RGB) ? 3 : 4);
     image = new char[maxsize];
-    
+
     // ファイルを先頭から読み込む
     file.seekg(0L, std::ios::beg);
     file.read(image, (size < maxsize) ? size : maxsize);
-    
+
     if (file.bad())
     {
       // うまく読み込めなかった
@@ -873,20 +873,20 @@ void gg::GgTexture::load(const char *name, int width, int height, GLenum format)
     }
     file.close();
   }
-  
+
   // format が RGBA なら 4 バイト境界に設定
   glPixelStorei(GL_UNPACK_ALIGNMENT, (format == GL_RGBA) ? 4 : 1);
-  
+
   // テクスチャを割り当てる
   glBindTexture(GL_TEXTURE_2D, get());
   glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, image);
-  
+
   // バイリニア（ミップマップなし），エッジでクランプ
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-  
+
   // 読み込みに使ったメモリを開放する
   delete[] image;
 }
@@ -898,13 +898,13 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
 {
   // 高さマップの読み込み先
   GLubyte *hmap = 0;
-  
+
   // 法線マップ
   GLfloat (*nmap)[4] = 0;
-  
+
   // テクスチャファイルを開く
   std::ifstream file(name, std::ios::binary);
-  
+
   if (file.fail())
   {
     // 開けなかった
@@ -915,55 +915,55 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
     // ファイルの末尾に移動し現在位置（＝ファイルサイズ）を得る
     file.seekg(0L, std::ios::end);
     GLsizei size = file.tellg();
-    
+
     // メモリを確保する
     GLsizei maxsize = width * height;
     hmap = new GLubyte[maxsize];
     nmap = new GLfloat[maxsize][4];
-    
+
     // ファイルを先頭から読み込む
     file.seekg(0L, std::ios::beg);
     file.read(reinterpret_cast<char *>(hmap), (size < maxsize) ? size : maxsize);
-    
+
     if (file.bad())
     {
       // うまく読み込めなかった
       std::cerr << "Warning: Could not read texture file: " << name << std::endl;
     }
     file.close();
-    
+
     // 法線マップの作成
     for (int i = 0; i < maxsize; ++i)
     {
       int x = i % width, y = i - x;
-      
+
       // 隣接する画素との値の差を法線ベクトルの成分に用いる
       float nx = static_cast<float>(hmap[y + (x + 1) % width] - hmap[i]);
       float ny = static_cast<float>(hmap[(y + width) % maxsize + x] - hmap[i]);
-      
+
       // 法線ベクトルの長さを求めておく
       float nl = sqrt(nx * nx + ny * ny + nz * nz);
-      
+
       nmap[i][0] = nx * 0.5f / nl + 0.5f;
       nmap[i][1] = ny * 0.5f / nl + 0.5f;
       nmap[i][2] = nz * 0.5f / nl + 0.5f;
       nmap[i][3] = hmap[i] * 0.0039215686f;
     }
   }
-  
+
   // nmap が GLfloat なので 4 バイト境界に設定
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-  
+
   // テクスチャを割り当てる
   glBindTexture(GL_TEXTURE_2D, get());
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_FLOAT, nmap);
-  
+
   // バイリニア（ミップマップなし），エッジでクランプ
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
-  
+
   // 読み込みに使ったメモリを開放する
   delete[] hmap;
   delete[] nmap;
@@ -975,10 +975,10 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
 bool gg::GgShader::readShaderSource(GLuint shader, const char *name)
 {
   bool ret = false; // 終了ステータス（false ならエラー）
-  
+
   // ソースファイルを開く
   std::ifstream file(name, std::ios::binary);
-  
+
   if (file.fail())
   {
     // 開けなかった
@@ -989,14 +989,14 @@ bool gg::GgShader::readShaderSource(GLuint shader, const char *name)
     // ファイルの末尾に移動し現在位置（＝ファイルサイズ）を得る
     file.seekg(0L, std::ios::end);
     GLsizei length = file.tellg();
-    
+
     // ファイルサイズのメモリを確保
     char *buffer = new GLchar[length];
-    
+
     // ファイルを先頭から読み込む
     file.seekg(0L, std::ios::beg);
     file.read(buffer, length);
-    
+
     if (file.bad())
     {
       // うまく読み込めなかった
@@ -1010,11 +1010,11 @@ bool gg::GgShader::readShaderSource(GLuint shader, const char *name)
       ret = true;
     }
     file.close();
-    
+
     // 読み込みに使ったメモリを開放する
     delete[] buffer;
   }
-  
+
   return ret;
 }
 
@@ -1026,7 +1026,7 @@ void gg::GgShader::printShaderInfoLog(GLuint shader)
   // シェーダのコンパイル時のログの長さを取得する
   GLsizei bufSize;
   glGetShaderiv(shader, GL_INFO_LOG_LENGTH , &bufSize);
-  
+
   if (bufSize > 1)
   {
     // シェーダのコンパイル時のログの内容を取得する
@@ -1046,7 +1046,7 @@ void gg::GgShader::printProgramInfoLog(GLuint program)
   // シェーダのリンク時のログの長さを取得する
   GLsizei bufSize;
   glGetProgramiv(program, GL_INFO_LOG_LENGTH , &bufSize);
-  
+
   if (bufSize > 1)
   {
     // シェーダのリンク時のログの内容を取得する
@@ -1066,7 +1066,7 @@ bool gg::GgShader::load(const char *vert, const char *frag,
                         const char **varyings)
 {
   GLint compiled, linked; // コンパイル結果, リンク結果
-  
+
   // バーテックスシェーダ
   GLuint vertShader = glCreateShader(GL_VERTEX_SHADER);
   if (!readShaderSource(vertShader, vert)) return false;
@@ -1080,7 +1080,7 @@ bool gg::GgShader::load(const char *vert, const char *frag,
   }
   glAttachShader(program, vertShader);
   glDeleteShader(vertShader);
-  
+
   // フラグメントシェーダ
   GLuint fragShader = glCreateShader(GL_FRAGMENT_SHADER);
   if (!readShaderSource(fragShader, frag)) return false;
@@ -1094,7 +1094,7 @@ bool gg::GgShader::load(const char *vert, const char *frag,
   }
   glAttachShader(program, fragShader);
   glDeleteShader(fragShader);
-  
+
   // ジオメトリシェーダ（オプション）
   if (geom)
   {
@@ -1110,18 +1110,18 @@ bool gg::GgShader::load(const char *vert, const char *frag,
     }
     glAttachShader(program, geomShader);
     glDeleteShader(geomShader);
-    
+
     glProgramParameteriEXT(program, GL_GEOMETRY_INPUT_TYPE_EXT, input);
     glProgramParameteriEXT(program, GL_GEOMETRY_OUTPUT_TYPE_EXT, output);
-    
+
     int vertices;
     glGetIntegerv(GL_MAX_GEOMETRY_OUTPUT_VERTICES_EXT, &vertices);
     glProgramParameteriEXT(program, GL_GEOMETRY_VERTICES_OUT_EXT, vertices);
   }
-  
+
   // feedback に使う varying 変数を指定する
   if (nvarying > 0) glTransformFeedbackVaryings(program, nvarying, varyings, GL_SEPARATE_ATTRIBS);
-  
+
   // シェーダプログラムのリンク
   glLinkProgram(program);
   glGetProgramiv(program, GL_LINK_STATUS, &linked);
@@ -1131,7 +1131,7 @@ bool gg::GgShader::load(const char *vert, const char *frag,
     std::cerr << "Error: Could not link shader program" << std::endl;
     return false;
   }
-  
+
   return true;
 }
 
@@ -1142,10 +1142,10 @@ gg::GgTrackball::GgTrackball(void)
 {
   // ドラッグ中ではない
   drag = false;
-  
+
   // 単位クォーターニオン
   cq.loadIdentity();
-  
+
   // 回転行列の初期化
   cq.getMatrix(rt);
 }
@@ -1173,7 +1173,7 @@ void gg::GgTrackball::start(int x, int y)
 {
   // ドラッグ開始
   drag = true;
-  
+
   // ドラッグ開始点を記録する
   cx = x;
   cy = y;
@@ -1190,23 +1190,23 @@ void gg::GgTrackball::motion(int x, int y)
   if (drag)
   {
     float dx, dy, a;
-    
+
     // マウスポインタの位置のドラッグ開始位置からの変位
     dx = (x - cx) * sx;
     dy = (y - cy) * sy;
-    
+
     // マウスポインタの位置のドラッグ開始位置からの距離
     a = sqrt(dx * dx + dy * dy);
-    
+
     if (a != 0.0)
     {
       // 回転軸と回転角から四元数を作る
       GgQuaternion dq;
       dq.loadRotate(dy, dx, 0.0f, a * 6.283185f);
-      
+
       // 現在の回転の四元数に作った四元数を掛けて合成する
       tq = dq * cq;
-      
+
       // 合成した四元数から回転の変換行列を求める
       tq.getMatrix(rt);
     }
@@ -1223,10 +1223,10 @@ void gg::GgTrackball::stop(int x, int y)
 {
   // ドラッグ終了点における回転を求める
   motion(x, y);
-  
+
   // 現在の回転を表す四元数を正規化して保存する
   cq = tq.normalize();
-  
+
   // ドラッグ終了
   drag = false;
 }
