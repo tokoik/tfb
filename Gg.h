@@ -1053,21 +1053,13 @@ namespace gg
     }
 
     // 頂点属性の場所を設定する
-    void loc(GLint l)
+    void vloc(GLint l)
     {
       location = l;
     }
 
     // 点群を描画する手続き
-    virtual void draw(GLenum mode = GL_POINTS)
-    {
-      glEnableVertexAttribArray(vloc());
-      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
-      glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
-      glDrawArrays(mode, 0, vnum());
-      glBindBuffer(GL_ARRAY_BUFFER, 0);
-      glDisableVertexAttribArray(vloc());
-    }
+    virtual void draw(GLenum mode = GL_POINTS);
   };
   
   /*
@@ -1148,25 +1140,13 @@ namespace gg
     }
 
     // 頂点属性の場所を設定する
-    void loc(GLint l)
+    void nloc(GLint l)
     {
       location = l;
     }
 
     // 三角形群を描画する手続き
-    virtual void draw(GLenum mode = GL_TRIANGLES)
-    {
-      glEnableVertexAttribArray(vloc());
-      glEnableVertexAttribArray(nloc());
-      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
-      glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
-      glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-      glDrawArrays(mode, 0, vnum());
-      glBindBuffer(GL_ARRAY_BUFFER, 0);
-      glDisableVertexAttribArray(vloc());
-      glDisableVertexAttribArray(nloc());
-    }
+    virtual void draw(GLenum mode = GL_TRIANGLES);
   };
 
   /*
@@ -1330,23 +1310,9 @@ namespace gg
     }
 
     // 三角形メッシュを描画する手続き
-    virtual void draw(GLenum mode = GL_TRIANGLES)
-    {
-      glEnableVertexAttribArray(vloc());
-      glEnableVertexAttribArray(nloc());
-      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
-      glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-      glBindBuffer(GL_ARRAY_BUFFER, nbuf());
-      glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-      glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, fbuf());
-      glDrawElements(mode, fnum() * 3, GL_UNSIGNED_INT, 0);
-      glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-      glBindBuffer(GL_ARRAY_BUFFER, 0);
-      glDisableVertexAttribArray(vloc());
-      glDisableVertexAttribArray(nloc());
-    }
+    virtual void draw(GLenum mode = GL_TRIANGLES);
   };
-#if 0
+
   /*
   ** 球
   **
@@ -1355,33 +1321,37 @@ namespace gg
   class GgSphere
     : public GgMesh
   {
-    // 代入演算子
-    //    代入すると代入先から参照していた頂点バッファオブジェクトが参照できなくなるので禁止
-    GgSphere &operator=(const GgSphere &o);
-
   public:
 
     // デストラクタ
     virtual ~GgSphere(void) {}
 
     // コンストラクタ
-    GgSphere(void) {}
-
-    // コンストラクタ
     //    サイズを指定して球のインスタンスを作成する
     //    diameter: 直径, slices: 経度方向の分割数, stacks: 緯度方向の分割数
-    GgSphere(GLfloat diameter, int slices = 16, int stacks = 8)
+    GgSphere(GLfloat diameter = 1.0f, int slices = 16, int stacks = 8)
     {
       resize(diameter, slices, stacks);
     }
 
     // コピーコンストラクタ
-    GgSphere(const GgEllipse &o)
-      : GgObject(o) {}
+    GgSphere(const GgSphere &o)
+      : GgMesh(o) {}
+    
+    // 代入演算子
+    GgSphere &operator=(const GgSphere &o)
+    {
+      if (this != &o)
+      {
+        GgMesh::operator=(o);
+      }
+      
+      return *this;
+    }
 
     // 球のサイズと分割数を変更する
     //    diameter: 直径, slices: 経度方向の分割数, stacks: 緯度方向の分割数
-    void resize(GLfloat diameter, int slices = 16, int stacks = 8);
+    void resize(GLfloat diameter = 1.0f, int slices = 16, int stacks = 8);
   };
   
   /*
@@ -1392,10 +1362,6 @@ namespace gg
   class GgObj
     : public GgMesh
   {
-    // 代入演算子
-    //    代入すると代入先から参照していた頂点バッファオブジェクトが参照できなくなるので禁止
-    GgObj &operator=(const GgObj &o);
-
   public:
 
     // デストラクタ
@@ -1409,18 +1375,28 @@ namespace gg
     //    name: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
     GgObj(const char *name, GLfloat scale = 0.0f)
     {
-      load(name, scale);
+      loadfile(name, scale);
     }
 
      // コピーコンストラクタ
     GgObj(const GgObj &o)
-      : GgObject(o) {}
+      : GgMesh(o) {}
 
+    // 代入演算子
+    GgObj &operator=(const GgObj &o)
+    {
+      if (this != &o)
+      {
+        GgMesh::operator=(o);
+      }
+      
+      return *this;
+    }
+    
     // Alias OBJ 形式のファイルを読み込む
     //    name: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
-    bool load(const char *name, GLfloat scale = 0.0f);
+    bool loadfile(const char *name, GLfloat scale = 0.0f);
   };
-#endif
 
   /*
   ** 簡易トラックボール処理

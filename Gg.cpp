@@ -1136,6 +1136,55 @@ bool gg::GgShader::load(const char *vert, const char *frag,
 }
 
 /*
+** 点群：描画
+*/
+void gg::GgPoints::draw(GLenum mode)
+{
+  glEnableVertexAttribArray(vloc());
+  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glDrawArrays(mode, 0, vnum());
+  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  glDisableVertexAttribArray(vloc());
+}
+
+/*
+** 三角形群：描画
+*/
+void gg::GgTriangles::draw(GLenum mode)
+{
+  glEnableVertexAttribArray(vloc());
+  glEnableVertexAttribArray(nloc());
+  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+  glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+  glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glDrawArrays(mode, 0, vnum());
+  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  glDisableVertexAttribArray(vloc());
+  glDisableVertexAttribArray(nloc());
+}
+
+/*
+** 三角形メッシュ：描画
+*/
+void gg::GgMesh::draw(GLenum mode)
+{
+  glEnableVertexAttribArray(vloc());
+  glEnableVertexAttribArray(nloc());
+  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+  glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glBindBuffer(GL_ARRAY_BUFFER, nbuf());
+  glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, fbuf());
+  glDrawElements(mode, fnum() * 3, GL_UNSIGNED_INT, 0);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  glDisableVertexAttribArray(vloc());
+  glDisableVertexAttribArray(nloc());
+}
+
+/*
 ** 矩形：サイズの変更
 */
 void gg::GgRectangle::resize(GLfloat w, GLfloat h)
@@ -1161,6 +1210,7 @@ void gg::GgRectangle::resize(GLfloat w, GLfloat h)
     norm[i][2] = 1.0f;
   }
 
+  // データの登録
   load(4, vert, norm);
 }
 
@@ -1197,10 +1247,278 @@ void gg::GgEllipse::resize(GLfloat w, GLfloat h, int slices)
     norm[i][2] = 1.0f;
   }
   
+  // データの登録
   load(slices, vert, norm);
 
+  // メモリの解放
   delete[] vert;
   delete[] norm;
+}
+
+/*
+** 球：サイズの変更
+*/
+void gg::GgSphere::resize(GLfloat diameter, int slices, int stacks)
+{
+  // 頂点と面の数
+  int n = (slices + 1) * (stacks + 1);
+  int f = slices * stacks * 2;
+  
+  // メモリの確保
+  GLfloat (*vert)[3] = 0;
+  GLfloat (*norm)[3] = 0;
+  GLuint (*face)[3] = 0;
+  try
+  {
+    vert = new GLfloat[n][3];
+    norm = new GLfloat[n][3];
+    face = new GLuint[f][3];
+  }
+  catch (std::bad_alloc e)
+  {
+    delete[] vert;
+    delete[] norm;
+    delete[] face;
+    throw e;
+  }
+  
+  // 頂点の位置とテクスチャ座標を求める
+  for (int k = 0, j = 0; j <= stacks; ++j)
+  {
+    float t = (float)j / (float)stacks;
+    float ph = 3.141593f * t;
+    float y = cosf(ph);
+    float r = sinf(ph);
+    
+    for (int i = 0; i <= slices; ++i)
+    {
+      float s = (float)i / (float)slices;
+      float th = 2.0f * 3.141593f * s;
+      float x = r * cosf(th);
+      float z = r * sinf(th);
+      
+      // 頂点の座標値
+      vert[k][0] = x * diameter * 0.5f;
+      vert[k][1] = y * diameter * 0.5f;
+      vert[k][2] = z * diameter * 0.5f;
+      
+      // 頂点の法線ベクトル
+      norm[k][0] = x;
+      norm[k][1] = y;
+      norm[k][2] = z;
+      
+      // 頂点のテクスチャ座標値
+      //tex0[k][0] = s;
+      //tex0[k][1] = t;
+      
+      ++k;
+    }
+  }
+  
+  // 面の指標を求める
+  for (int k = 0, j = 0; j < stacks; ++j)
+  {
+    for (int i = 0; i < slices; ++i)
+    {
+      int count = (slices + 1) * j + i;
+      
+      // 上半分
+      face[k][0] = count;
+      face[k][1] = count + 1;
+      face[k][2] = count + slices + 2;
+      ++k;
+      
+      // 下半分
+      face[k][0] = count;
+      face[k][1] = count + slices + 2;
+      face[k][2] = count + slices + 1;
+      ++k;
+    }
+  }
+  
+  // データの登録
+  load(n, f, vert, norm, face);
+  
+  // メモリの解放
+  delete[] vert;
+  delete[] norm;
+  delete[] face;
+}
+
+/*
+** 三角形分割された Alias OBJ 形式のデータ：ファイルの読み込み
+*/
+bool gg::GgObj::loadfile(const char *name, GLfloat size)
+{
+  // ファイルの読み込み
+  std::ifstream file(name, std::ios::binary);
+  if (file.fail())
+  {
+    std::cerr << "Can't open file: " << name << std::endl;
+    return false;
+  }
+  
+  // データの数と座標値の最小値・最大値を調べる
+  char buf[1024];
+  int n, f;
+  float xmin, xmax, ymin, ymax, zmin, zmax;
+  
+  n = f = 0;
+  xmax = ymax = zmax = -(xmin = ymin = zmin = FLT_MAX);
+  
+  while (file.getline(buf, sizeof buf))
+  {
+    if (buf[0] == 'v' && buf[1] == ' ')
+    {
+      float x, y, z;
+      sscanf(buf, "%*s %f %f %f", &x, &y, &z);
+      if (x < xmin) xmin = x;
+      if (x > xmax) xmax = x;
+      if (y < ymin) ymin = y;
+      if (y > ymax) ymax = y;
+      if (z < zmin) zmin = z;
+      if (z > zmax) zmax = z;
+      ++n;
+    }
+    else if (buf[0] == 'f' && buf[1] == ' ')
+    {
+      ++f;
+    }
+  }
+  
+  // メモリの確保
+  GLfloat (*vert)[3] = 0;
+  GLfloat (*norm)[3] = 0;
+  GLfloat (*fnorm)[3] = 0;
+  GLuint (*face)[3] = 0;
+  try
+  {
+    vert = new GLfloat[n][3];
+    norm = new GLfloat[n][3];
+    fnorm = new GLfloat[f][3];
+    face = new GLuint[f][3];
+  }
+  catch (std::bad_alloc e)
+  {
+    delete[] vert;
+    delete[] norm;
+    delete[] fnorm;
+    delete[] face;
+    throw e;
+  }
+  
+  // 正規化
+  GLfloat scale, cx, cy, cz;
+  if (size != 0.0f)
+  {
+    float sx = xmax - xmin;
+    float sy = ymax - ymin;
+    float sz = zmax - zmin;
+    scale = sx;
+    if (sy > scale) scale = sy;
+    if (sz > scale) scale = sz;
+    scale = (scale != 0.0f) ? size / scale : 1.0f;
+    cx = (xmax + xmin) * 0.5f;
+    cy = (ymax + ymin) * 0.5f;
+    cz = (zmax + zmin) * 0.5f;
+  }    
+  else
+  {
+    scale = 1.0f;
+    cx = cy = cz = 0.0f;
+  }
+  
+  // ファイルの巻き戻し
+  file.clear();
+  file.seekg(0L, std::ios::beg);
+  
+  // データの読み込み
+  n = f = 0;
+  while (file.getline(buf, sizeof buf))
+  {
+    if (buf[0] == 'v' && buf[1] == ' ')
+    {
+      float x, y, z;
+      sscanf(buf, "%*s %f %f %f", &x, &y, &z);
+      vert[n][0] = (x - cx) * scale;
+      vert[n][1] = (y - cy) * scale;
+      vert[n][2] = (z - cz) * scale;
+      ++n;
+    }
+    else if (buf[0] == 'f' && buf[1] == ' ')
+    {
+      if (sscanf(buf + 2, "%d/%*d/%*d %d/%*d/%*d %d/%*d/%*d", face[f], face[f] + 1, face[f] + 2) != 3)
+      {
+        if (sscanf(buf + 2, "%d//%*d %d//%*d %d//%*d", face[f], face[f] + 1, face[f] + 2) != 3)
+        {
+          sscanf(buf + 2, "%d %d %d", face[f], face[f] + 1, face[f] + 2);
+        }
+      }
+      --face[f][0];
+      --face[f][1];
+      --face[f][2];
+      ++f;
+    }
+  }
+  
+  // 面法線ベクトルの算出
+  for (int i = 0; i < f; ++i)
+  {
+    GLfloat dx1 = vert[face[i][1]][0] - vert[face[i][0]][0];
+    GLfloat dy1 = vert[face[i][1]][1] - vert[face[i][0]][1];
+    GLfloat dz1 = vert[face[i][1]][2] - vert[face[i][0]][2];
+    GLfloat dx2 = vert[face[i][2]][0] - vert[face[i][0]][0];
+    GLfloat dy2 = vert[face[i][2]][1] - vert[face[i][0]][1];
+    GLfloat dz2 = vert[face[i][2]][2] - vert[face[i][0]][2];
+    
+    // 外積
+    fnorm[i][0] = dy1 * dz2 - dz1 * dy2;
+    fnorm[i][1] = dz1 * dx2 - dx1 * dz2;
+    fnorm[i][2] = dx1 * dy2 - dy1 * dx2;
+  }
+  
+  // 頂点の法線ベクトルの算出
+  for (int i = 0; i < n; ++i)
+  {
+    norm[i][0] = norm[i][1] = norm[i][2] = 0.0f;
+  }
+  for (int i = 0; i < f; ++i)
+  {
+    norm[face[i][0]][0] += fnorm[i][0];
+    norm[face[i][0]][1] += fnorm[i][1];
+    norm[face[i][0]][2] += fnorm[i][2];
+    
+    norm[face[i][1]][0] += fnorm[i][0];
+    norm[face[i][1]][1] += fnorm[i][1];
+    norm[face[i][1]][2] += fnorm[i][2];
+    
+    norm[face[i][2]][0] += fnorm[i][0];
+    norm[face[i][2]][1] += fnorm[i][1];
+    norm[face[i][2]][2] += fnorm[i][2];
+  }
+  
+  // 頂点の法線ベクトルの正規化
+  for (int i = 0; i < n; ++i)
+  {
+    GLfloat a = sqrt(norm[i][0] * norm[i][0] + norm[i][1] * norm[i][1] + norm[i][2] * norm[i][2]);
+    
+    if (a != 0.0) {
+      norm[i][0] /= a;
+      norm[i][1] /= a;
+      norm[i][2] /= a;
+    }
+  }
+  
+  // データの登録
+  load(n, f, vert, norm, face);
+  
+  // メモリの解放
+  delete[] vert;
+  delete[] fnorm;
+  delete[] norm;
+  delete[] face;
+  
+  return true;
 }
 
 /*
