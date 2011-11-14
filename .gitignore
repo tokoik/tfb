@@ -28,13 +28,3 @@ Thumbs.db
 # anothre stuff
 #
 *.bak
-freeglut*
-glew.h
-glext.h
-glut.h
-glxew.h
-glxext.h
-wglew.h
-wglext.h
-LICENSE.txt
-COPYING
