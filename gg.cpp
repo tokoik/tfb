@@ -1136,6 +1136,74 @@ bool gg::GgShader::load(const char *vert, const char *frag,
 }
 
 /*
+** 矩形：サイズの変更
+*/
+void gg::GgRectangle::resize(GLfloat w, GLfloat h)
+{
+  GLfloat vert[4][3], norm[4][3];
+  
+  for (int i = 0; i < 4; ++i)
+  {
+    static const GLfloat v[][2] =
+    {
+      { -0.5f, -0.5f },
+      {  0.5f, -0.5f },
+      {  0.5f,  0.5f },
+      { -0.5f,  0.5f },
+    };
+
+    vert[i][0] = v[i][0] * w;
+    vert[i][1] = v[i][1] * h;
+    vert[i][2] = 0.0f;
+    
+    norm[i][0] = 0.0f;
+    norm[i][1] = 0.0f;
+    norm[i][2] = 1.0f;
+  }
+
+  load(4, vert, norm);
+}
+
+/*
+** 楕円形：サイズの変更
+*/
+void gg::GgEllipse::resize(GLfloat w, GLfloat h, int slices)
+{
+  // メモリの確保
+  GLfloat (*vert)[3] = 0;
+  GLfloat (*norm)[3] = 0;
+  try
+  {
+    vert = new GLfloat[slices][3];
+    norm = new GLfloat[slices][3];
+  }
+  catch (std::bad_alloc e)
+  {
+    delete[] vert;
+    delete[] norm;
+    throw e;
+  }
+  
+  for (int i = 0; i < slices; ++i)
+  {
+    float t = 6.283185f * (float)i / (float)slices;
+    
+    vert[i][0] = cos(t) * w * 0.5f;
+    vert[i][1] = sin(t) * h * 0.5f;
+    vert[i][2] = 0.0f;
+    
+    norm[i][0] = 0.0f;
+    norm[i][1] = 0.0f;
+    norm[i][2] = 1.0f;
+  }
+  
+  load(slices, vert, norm);
+
+  delete[] vert;
+  delete[] norm;
+}
+
+/*
 ** 簡易トラックボール処理：コンストラクタ
 */
 gg::GgTrackball::GgTrackball(void)

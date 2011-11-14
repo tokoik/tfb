@@ -185,6 +185,18 @@ static void motion(int x, int y)
 }
 
 /*
+** 後始末
+*/
+static void leave(void)
+{
+  // シェーダの削除
+  delete shader;
+
+  // 頂点バッファオブジェクトの削除
+  glDeleteBuffers(sizeof buffer / sizeof buffer[0], buffer);
+}
+
+/*
 ** 初期化
 */
 static void init(void)
@@ -271,6 +283,9 @@ static void init(void)
 
   // 隠面消去処理の有効化
   glEnable(GL_DEPTH_TEST);
+
+  // 後始末
+  atexit(leave);
 }
 
 /*

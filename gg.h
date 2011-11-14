@@ -128,8 +128,6 @@ namespace gg
     // デストラクタ
     ~Gg(void) {}
 
-  public:
-
     // コンストラクタ
     Gg(void) {}
   };
@@ -686,42 +684,47 @@ namespace gg
     // テクスチャ名
     GLuint texture;
 
-    // テクスチャオブジェクトを作成する
-    void init(void) { glGenTextures(1, &texture); }
-
-    // テクスチャオブジェクトを破棄する
-    void cleanup(void) { glDeleteTextures(1, &texture); }
-
-    // 代入演算子
-    //    代入すると代入先から参照していたテクスチャオブジェクトが参照できなくなるので禁止
-    GgTexture &operator=(const GgTexture &o);
-
   public:
 
     // デストラクタ
-    //    テクスチャオブジェクトを破棄する
     virtual ~GgTexture(void)
     {
-      cleanup();
+      glDeleteTextures(1, &texture);
     }
 
     // コンストラクタ
-    //    テクスチャオブジェクトを生成する
     GgTexture(void)
     {
-      init();
+      glGenTextures(1, &texture);
     }
 
     // コンストラクタ
-    //    テクスチャオブジェクトを作成して画像を読み込む
     GgTexture(
       const char *name,                   // 画像ファイル名（3/4 チャネルの RAW 画像）
       int width, int height,              // 画像の幅と高さ（2^n 画素）
       GLenum format = GL_RGB              // 読み込む画像の書式 (GL_RGB/GL_RGBA)
       )
     {
-      init();
+      glGenTextures(1, &texture);
       load(name, width, height, format);
+    }
+
+    // コピーコンストラクタ
+    GgTexture(const GgTexture &o)
+    {
+      texture = o.texture;
+    }
+
+    // 代入演算子
+    GgTexture &operator=(const GgTexture &o)
+    {
+      if (this != &o)
+      {
+        glDeleteTextures(1, &texture);
+        texture = o.texture;
+      }
+
+      return *this;
     }
 
     // 拡散反射色テクスチャを読み込む
@@ -743,10 +746,6 @@ namespace gg
   class GgNormalTexture
     : public GgTexture
   {
-    // 代入演算子
-    //    代入すると代入先から参照していたテクスチャオブジェクトが参照できなくなるので禁止
-    GgNormalTexture &operator=(const GgNormalTexture &o);
-
   public:
 
     // デストラクタ
@@ -756,7 +755,6 @@ namespace gg
     GgNormalTexture(void) {}
 
     // コンストラクタ
-    //    テクスチャオブジェクトを作成して画像を読み込む
     GgNormalTexture(
       const char *name,                   // 画像ファイル名（1 チャネルの RAW 画像）
       int width, int height,              // 画像の幅と高さ（2^n 画素）
@@ -764,6 +762,21 @@ namespace gg
       ) : GgTexture()                     // テクスチャオブジェクトを作成する
     {
       load(name, width, height, nz);
+    }
+
+    // コピーコンストラクタ
+    GgNormalTexture(const GgNormalTexture &o)
+      : GgTexture(o) {}
+
+    // 代入演算子
+    GgNormalTexture &operator=(const GgNormalTexture &o)
+    {
+      if (this != &o)
+      {
+        GgTexture::operator=(o);
+      }
+
+      return *this;
     }
 
     // 高さマップを読み込んで法線マップを作成する
@@ -782,16 +795,6 @@ namespace gg
     // プログラム名
     GLuint program;
 
-    // プログラムオブジェクトを作成する
-    void init(void)
-    {
-      program = glCreateProgram();
-    }
-
-    // 代入演算子
-    //    代入すると代入先から参照していたプログラムオブジェクトが参照できなくなるので禁止
-    GgShader &operator=(const GgShader &o);
-
     // シェーダのソースプログラムを読み込む
     bool readShaderSource(GLuint shader, const char *name);
 
@@ -804,21 +807,18 @@ namespace gg
   public:
 
     // デストラクタ
-    //    プログラムオブジェクトを破棄する
     virtual ~GgShader(void)
     {
       glDeleteProgram(program);
     }
 
     // コンストラクタ
-    //    プログラムオブジェクトを作成する
     GgShader(void)
     {
-      init();
+      program = glCreateProgram();
     }
 
     // コンストラクタ
-    //    シェーダのソースプログラムを読み込んでコンパイル・リンクしてプログラムオブジェクトを作成する
     GgShader(
       const char *vert,                   // バーテックスシェーダのソースファイル名
       const char *frag,                   // フラグメントシェーダのソースファイル名
@@ -829,7 +829,7 @@ namespace gg
       const char **varyings = 0           // フィードバック用 varying 変数のリスト
       )
     {
-      init();
+      program = glCreateProgram();
       load(vert, frag, geom, input, output, nvarying, varyings);
     }
 
@@ -839,13 +839,25 @@ namespace gg
       program = o.program;
     }
 
+    // 代入演算子
+    GgShader &operator=(const GgShader &o)
+    {
+      if (this != &o)
+      {
+        glDeleteProgram(program);
+        program = o.program;
+      }
+
+      return *this;
+    }
+
     // シェーダのソースプログラムを読み込んでコンパイル・リンクしてプログラムオブジェクトを作成する
     bool load(const char *vert, const char *frag,
       const char *geom = 0, GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
       int nvarying = 0, const char **varyings = 0);
 
     // プログラム名を取得する
-    GLuint get(void)
+    GLuint get(void) const
     {
       return program;
     }
@@ -856,42 +868,559 @@ namespace gg
   **
   **    頂点／インデックスバッファオブジェクトの基底クラス
   */
-  class GgBuffer
+  template <typename T>class GgBuffer
     : public Gg
   {
     // バッファオブジェクト
-    GLuint name;
+    GLuint object;
 
-    // 代入演算子
-    //    代入により代入先から参照していた頂点バッファオブジェクトが参照できなくなるので禁止
-    GgBuffer &operator=(const GgBuffer &o);
+    // バッファオブジェクトのサイズ
+    GLsizeiptr size;
+
+    // データ数
+    unsigned int number;
 
   public:
 
     // デストラクタ
-    virtual ~GgBuffer(void)
+    virtual ~GgBuffer<T>(void)
     {
-      glDeleteBuffers(1, &name);
+      glDeleteBuffers(1, &object);
     }
 
     // コンストラクタ
-    GgBuffer(void)
+    GgBuffer<T>(void)
     {
-      glGenBuffers(1, &name);
+      glGenBuffers(1, &object);
+      size = number = 0;
+    }
+
+    // コンストラクタ
+    GgBuffer<T>(GLenum target, unsigned int n, const T *data, GLenum usage = GL_STATIC_DRAW)
+    {
+      glGenBuffers(1, &object);
+      load(target, size, data, usage);
     }
 
     // コピーコンストラクタ
-    GgBuffer(const GgBuffer &o)
+    GgBuffer<T>(const GgBuffer<T> &o)
     {
-      name = o.name;
+      object = o.object;
+      size = o.size;
+      number = o.number;
     }
 
-    // オブジェクト名を得る
-    GLuint get(void) const
+    // 代入演算子
+    GgBuffer<T> &operator=(const GgBuffer<T> &o)
     {
-      return name;
+      if (this != &o)
+      {
+        glDeleteBuffers(1, &object);
+        object = o.object;
+        size = o.size;
+        number = o.number;
+      }
+
+      return *this;
+    }
+
+    // データの取得
+    void load(GLenum target, unsigned int n, const T *data, GLenum usage = GL_STATIC_DRAW)
+    {
+      number = n;
+      size = sizeof (T) * n;
+      glBindBuffer(target, object);
+      glBufferData(target, size, data, usage);
+      glBindBuffer(target, 0);
+    }
+
+    // バッファオブジェクト名を得る
+    GLuint name(void) const
+    {
+      return object;
+    }
+
+    // バッファオブジェクトのサイズを得る
+    GLsizeiptr s(void) const
+    {
+      return size;
+    }
+
+    // データの数を得る
+    unsigned int n(void) const
+    {
+      return number;
     }
   };
+
+  /*
+  ** 形状データ
+  **
+  **    形状データの基底クラス
+  */
+  class GgShape
+    : public Gg
+  {
+  protected:
+
+    // コンストラクタ
+    GgShape(void) {}
+    
+  public:
+
+    // デストラクタ
+    virtual ~GgShape(void) {}
+    
+    // この形状を描画する手続きをオーバーライドする
+    virtual void draw(GLenum mode = GL_POINTS) = 0;
+  };
+
+  /*
+  ** 点群
+  **
+  **    頂点バッファオブジェクトを使用する形状データのための基底クラス
+  */
+  class GgPoints
+    : public GgShape
+  {
+    // 頂点バッファオブジェクト
+    GgBuffer<GLfloat[3]> buffer;
+
+    // 頂点属性の場所
+    GLint location;
+    
+  protected:
+
+    // バッファオブジェクト名を得る
+    GLuint vbuf(void) const
+    {
+      return buffer.name();
+    }
+
+    // データの数を得る
+    unsigned int vnum(void) const
+    {
+      return buffer.n();
+    }
+
+    // 頂点属性の場所を得る
+    GLint vloc(void) const
+    {
+      return location;
+    }
+
+  public:
+    
+    // デストラクタ
+    virtual ~GgPoints(void) {}
+    
+    // コンストラクタ
+    GgPoints(void) {}
+    
+    // コンストラクタ
+    //    n: 頂点数, vert: 頂点の位置
+    GgPoints(int n, const GLfloat (*vert)[3])
+    {
+      load(n, vert);
+    }
+
+    // コピーコンストラクタ
+    GgPoints(const GgPoints &o)
+      : GgShape(o)
+    {
+      buffer = o.buffer;
+      location = o.location;
+    }
+
+    // 代入演算子
+    GgPoints &operator=(const GgPoints &o)
+    {
+      if (this != &o)
+      {
+        GgShape::operator=(o);
+        buffer = o.buffer;
+        location = o.location;
+      }
+
+      return *this;
+    }
+    
+    // バッファオブジェクトを確保して頂点を格納する
+    //    n: 頂点数, vert: 頂点の位置
+    void load(int n, const GLfloat (*vert)[3])
+    {
+      buffer.load(GL_ARRAY_BUFFER, n, vert);
+    }
+
+    // 頂点属性の場所を設定する
+    void loc(GLint l)
+    {
+      location = l;
+    }
+
+    // 点群を描画する手続き
+    virtual void draw(GLenum mode = GL_POINTS)
+    {
+      glEnableVertexAttribArray(vloc());
+      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+      glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+      glDrawArrays(mode, 0, vnum());
+      glBindBuffer(GL_ARRAY_BUFFER, 0);
+      glDisableVertexAttribArray(vloc());
+    }
+  };
+  
+  /*
+  ** 三角形群
+  **
+  **    頂点属性のみで表された図形のための基底クラス
+  */
+  class GgTriangles
+    : public GgPoints
+  {
+    // 法線の頂点バッファオブジェクト
+    GgBuffer<GLfloat[3]> buffer;
+
+    // 頂点属性の場所
+    GLint location;
+
+  protected:
+
+    // バッファオブジェクト名を得る
+    GLuint nbuf(void) const
+    {
+      return buffer.name();
+    }
+
+    // データの数を得る
+    unsigned int nnum(void) const
+    {
+      return buffer.n();
+    }
+
+    // 頂点属性の場所を得る
+    GLint nloc(void) const
+    {
+      return location;
+    }
+
+  public:
+
+    // デストラクタ
+    virtual ~GgTriangles(void) {}
+
+    // コンストラクタ
+    GgTriangles(void) {}
+
+    // コンストラクタ
+    //    n: 頂点数, vert: 頂点の位置, norm: 頂点の法線
+    GgTriangles(int n, const GLfloat (*vert)[3], const GLfloat (*norm)[3])
+      : GgPoints(n, vert)
+    {
+      buffer.load(GL_ARRAY_BUFFER, n, norm);
+    }
+
+    // コピーコンストラクタ
+    GgTriangles(const GgTriangles &o)
+      : GgPoints(o)
+    {
+      buffer = o.buffer;
+    }
+
+    // 代入演算子
+    GgTriangles &operator=(const GgTriangles &o)
+    {
+      if (this != &o)
+      {
+        GgPoints::operator=(o);
+        buffer = o.buffer;
+      }
+
+      return *this;
+    }
+    
+    // バッファオブジェクトを確保して位置と法線を格納する
+    //    n: 頂点数, vert: 頂点の位置, norm: 頂点の法線
+    void load(int n, const GLfloat (*vert)[3], const GLfloat (*norm)[3])
+    {
+      GgPoints::load(n, vert);
+      buffer.load(GL_ARRAY_BUFFER, n, norm);
+    }
+
+    // 頂点属性の場所を設定する
+    void loc(GLint l)
+    {
+      location = l;
+    }
+
+    // 三角形群を描画する手続き
+    virtual void draw(GLenum mode = GL_TRIANGLES)
+    {
+      glEnableVertexAttribArray(vloc());
+      glEnableVertexAttribArray(nloc());
+      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+      glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+      glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+      glDrawArrays(mode, 0, vnum());
+      glBindBuffer(GL_ARRAY_BUFFER, 0);
+      glDisableVertexAttribArray(vloc());
+      glDisableVertexAttribArray(nloc());
+    }
+  };
+
+  /*
+  ** 矩形
+  **
+  **    xy 平面上の矩形の形状データ
+  */
+  class GgRectangle
+    : public GgTriangles
+  {
+  public:
+    
+    // デストラクタ
+    virtual ~GgRectangle(void) {}
+    
+    // コンストラクタ
+    GgRectangle(GLfloat w = 2.0f, GLfloat h = 2.0f)
+    {
+      resize(w, h);
+    }
+    
+    // コピーコンストラクタ
+    GgRectangle(const GgRectangle &o)
+      : GgTriangles(o) {}
+    
+    // 代入演算子
+    GgRectangle &operator=(const GgRectangle &o)
+    {
+      if (this != &o)
+      {
+        GgTriangles::operator=(o);
+      }
+
+      return *this;
+    }
+    
+    // 矩形のサイズを変更する
+    //    w, h: 矩形の幅と高さ
+    void resize(GLfloat w, GLfloat h);
+
+    // 三角形群を描画する手続き
+    virtual void draw(GLenum mode = GL_TRIANGLE_FAN)
+    {
+      GgTriangles::draw(mode);
+    }
+  };
+
+  /*
+  ** 楕円形
+  **
+  **    三角形の形状データで表した xy 平面上の楕円形
+  */
+  class GgEllipse
+    : public GgTriangles
+  {
+  public:
+
+    // デストラクタ
+    virtual ~GgEllipse(void) {}
+
+    // コンストラクタ
+    GgEllipse(GLfloat w = 2.0f, GLfloat h = 2.0f, int slices = 16)
+    {
+      resize(w, h, slices);
+    }
+
+    // コピーコンストラクタ
+    GgEllipse(const GgEllipse &o)
+      : GgTriangles(o) {}
+
+    // 代入演算子
+    GgEllipse &operator=(const GgEllipse &o)
+    {
+      if (this != &o)
+      {
+        GgTriangles::operator=(o);
+      }
+
+      return *this;
+    }
+
+    // 楕円形のサイズと分割数を変更する
+    //    w: 楕円形の幅, h: 楕円形の高さ, slices: 辺の数（分割数）
+    void resize(GLfloat w, GLfloat h, int slices = 16);
+
+    // 三角形群を描画する手続き
+    virtual void draw(GLenum mode = GL_TRIANGLE_FAN)
+    {
+      GgTriangles::draw(mode);
+    }
+  };
+
+  /*
+  ** 三角形メッシュ
+  **
+  **    頂点インデックスを使用する図形のための基底クラス
+  */
+  class GgMesh
+    : public GgTriangles
+  {
+    // インデックスバッファオブジェクト
+    GgBuffer<GLuint[3]> buffer;
+
+  protected:
+
+    // バッファオブジェクト名を得る
+    GLuint fbuf(void) const
+    {
+      return buffer.name();
+    }
+
+    // データの数を得る
+    unsigned int fnum(void) const
+    {
+      return buffer.n();
+    }
+
+  public:
+
+    // デストラクタ
+    virtual ~GgMesh(void) {}
+
+    // コンストラクタ
+    GgMesh(void) {}
+
+    // コンストラクタ
+    //    n: 頂点数, vert: 頂点の位置, norm:頂点の法線
+    //    f: 面数, face: 頂点のインデックスデータ
+    GgMesh(int n, int f, const GLfloat (*vert)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
+      : GgTriangles(n, vert, norm)
+    {
+      buffer.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
+    }
+
+    // コピーコンストラクタ
+    GgMesh(const GgMesh &o)
+      : GgTriangles(o)
+    {
+      buffer = o.buffer;
+    }
+
+    // 代入演算子
+    GgMesh &operator=(const GgMesh &o)
+    {
+      if (this != &o)
+      {
+        GgTriangles::operator=(o);
+        buffer = o.buffer;
+      }
+
+      return *this;
+    }
+
+    // バッファオブジェクトを確保して位置と法線とインデックスを格納する
+    //    n: 頂点数, vert: 頂点の位置, norm:頂点の法線
+    //    f: 面数, face: 頂点のインデックスデータ
+    void load(int n, int f, const GLfloat (*vert)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
+    {
+      GgTriangles::load(n, vert, norm);
+      buffer.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
+    }
+
+    // 三角形メッシュを描画する手続き
+    virtual void draw(GLenum mode = GL_TRIANGLES)
+    {
+      glEnableVertexAttribArray(vloc());
+      glEnableVertexAttribArray(nloc());
+      glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+      glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+      glBindBuffer(GL_ARRAY_BUFFER, nbuf());
+      glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+      glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, fbuf());
+      glDrawElements(mode, fnum() * 3, GL_UNSIGNED_INT, 0);
+      glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+      glBindBuffer(GL_ARRAY_BUFFER, 0);
+      glDisableVertexAttribArray(vloc());
+      glDisableVertexAttribArray(nloc());
+    }
+  };
+#if 0
+  /*
+  ** 球
+  **
+  **    三角形の形状データで表した原点にある球
+  */
+  class GgSphere
+    : public GgMesh
+  {
+    // 代入演算子
+    //    代入すると代入先から参照していた頂点バッファオブジェクトが参照できなくなるので禁止
+    GgSphere &operator=(const GgSphere &o);
+
+  public:
+
+    // デストラクタ
+    virtual ~GgSphere(void) {}
+
+    // コンストラクタ
+    GgSphere(void) {}
+
+    // コンストラクタ
+    //    サイズを指定して球のインスタンスを作成する
+    //    diameter: 直径, slices: 経度方向の分割数, stacks: 緯度方向の分割数
+    GgSphere(GLfloat diameter, int slices = 16, int stacks = 8)
+    {
+      resize(diameter, slices, stacks);
+    }
+
+    // コピーコンストラクタ
+    GgSphere(const GgEllipse &o)
+      : GgObject(o) {}
+
+    // 球のサイズと分割数を変更する
+    //    diameter: 直径, slices: 経度方向の分割数, stacks: 緯度方向の分割数
+    void resize(GLfloat diameter, int slices = 16, int stacks = 8);
+  };
+  
+  /*
+  ** 三角形分割された Alias OBJ 形式のデータ
+  **
+  **    三角形分割された Alias OBJ 形式のデータによる三角形の形状データ
+  */
+  class GgObj
+    : public GgMesh
+  {
+    // 代入演算子
+    //    代入すると代入先から参照していた頂点バッファオブジェクトが参照できなくなるので禁止
+    GgObj &operator=(const GgObj &o);
+
+  public:
+
+    // デストラクタ
+    virtual ~GgObj(void) {}
+
+    // コンストラクタ
+    GgObj(void) {}
+
+    // コンストラクタ
+    //    Alias OBJ 形式のファイルを読み込んでインスタンスを作成する
+    //    name: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
+    GgObj(const char *name, GLfloat scale = 0.0f)
+    {
+      load(name, scale);
+    }
+
+     // コピーコンストラクタ
+    GgObj(const GgObj &o)
+      : GgObject(o) {}
+
+    // Alias OBJ 形式のファイルを読み込む
+    //    name: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
+    bool load(const char *name, GLfloat scale = 0.0f);
+  };
+#endif
 
   /*
   ** 簡易トラックボール処理
