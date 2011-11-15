@@ -4,16 +4,28 @@
 // 補助ライブラリ
 #include "Gg.h"
 
+// 点の数
+#define POINTS 100000
+
+// 重力（負の数）
+#define GRAVITY -0.0001f
+
 // 補助ライブラリの名前空間
 using namespace gg;
 
 // シェーダ
-static GgShader *shader;
+static GgShader *shader = 0;
+
+// uniform 変数
+static GLint transformMatrixLocation;
+static GLint gravityLocation;
 
 // 変換行列
 static GgMatrix projectionMatrix;
 static GgMatrix modelviewMatrix;
-static GLint transformMatrixLocation;
+
+// トラックボール処理
+static GgTrackball *trackball = 0;
 
 /*
 ** 落下する点群
@@ -28,9 +40,6 @@ class GgDrops
 
   // 頂点属性の場所
   GLint location[4];
-
-  // 偶数・奇数フレーム
-  static int frame;
 
 protected:
 
@@ -58,13 +67,11 @@ public:
   virtual ~GgDrops(void) {}
 
   // コンストラクタ
-  //    n: 頂点数, pos: 頂点の初期位置, vel: 頂点の初期速度
-  GgDrops(int points = 10000)
+  //    points: 頂点数, gravity: 重力
+  GgDrops(int points = 10000, float gravity = -0.0001f)
   {
-    // 重力
-    static const float g = -0.0001;
     // 持続時間
-    static const float tmax = sqrt(-4.0f / g);
+    static const float tmax = sqrt(-4.0f / gravity);
     // 発生時刻
     float *btime = new float[points];
     for (int i = 0; i < points; ++i) btime[i] = tmax * (float)rand() / (float)RAND_MAX;
@@ -79,7 +86,7 @@ public:
       float t = btime[i] * btime[i];
 
       pos[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-      pos[i][1] = 1.0f + 0.5f * g * t;
+      pos[i][1] = 1.0f + 0.5f * gravity * t;
       pos[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
     }
 
@@ -91,9 +98,10 @@ public:
     GLfloat (*vel)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
 
     // 頂点の初速度の設定
-    for (int i = 0; i < points; ++i) {
+    for (int i = 0; i < points; ++i)
+    {
       vel[i][0] = 0.0f;
-      vel[i][1] = g * btime[i];
+      vel[i][1] = gravity * btime[i];
       vel[i][2] = 0.0f;
     }
 
@@ -146,6 +154,9 @@ public:
   // 点群を描画する手続き
   virtual void draw(GLenum mode = GL_POINTS)
   {
+    // 偶数・奇数フレーム
+    static int frame = 0;
+    
     // 一つ目の頂点バッファオブジェクトを attribute 変数 pos の頂点属性に設定する
     glBindBuffer(GL_ARRAY_BUFFER, pbuf(0 + frame));
     glEnableVertexAttribArray(ploc(0));
@@ -163,6 +174,7 @@ public:
     glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, pbuf(3 - frame));
 
     // Transform Feedback 開始
+    //GLuint query, primitives_written = 0;
     //glBeginQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, query);
     glBeginTransformFeedback(GL_POINTS);
 
@@ -182,24 +194,76 @@ public:
     // 偶数・奇数フレームの入れ替え
     frame = 2 - frame;
   }
-
 };
 
-int GgDrops::frame = 0;
-static GgDrops *drops;
+static GgDrops *drops = 0;
+
 
 /*
-**トラックボール処理
+** 後始末
 */
-static GgTrackball trackball;
+static void leave(void)
+{
+  // 点データの削除
+  delete drops;
+  
+  // シェーダの削除
+  delete shader;
+  
+  // トラックボールの削除
+  delete trackball;
+}
+
+/*
+** 初期化
+*/
+static void init(void)
+{
+  // ゲームグラフィックス特論の都合にもとづく初期化
+  ggInit();
+  
+  // 点データ
+  drops = new GgDrops(POINTS, GRAVITY);
+  
+  // Transform Feedback する varying 変数
+  const static char *varyings[] = { "position", "velocity" };
+  
+  // シェーダーのソースファイルの読み込み
+  shader = new GgShader("simple.vert", "simple.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
+  
+  // attribute 変数 pos の場所の取得
+  drops->ploc(0, glGetAttribLocation(shader->name(), "pos"));
+  
+  // attribute 変数 vel の場所の取得
+  drops->ploc(1, glGetAttribLocation(shader->name(), "vel"));
+  
+  // uniform 変数 transformMatrix の場所の取得
+  transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
+  
+  // uniform 変数 gravity の場所の取得
+  gravityLocation = glGetUniformLocation(shader->name(), "gravity");
+  
+  // 視野変換行列の設定
+  modelviewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+  
+  // トラックボール処理
+  trackball = new GgTrackball;
+  
+  // 背景色の設定
+  glClearColor(0.0f, 0.1f, 0.3f, 1.0f);
+  
+  // 隠面消去処理の有効化
+  glEnable(GL_DEPTH_TEST);
+  
+  // 後始末
+  atexit(leave);
+}
 
 /*
 ** 画面表示
 */
 static void display(void)
 {
-  //GLuint query, primitives_written = 0;
-
   // 画面クリア
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -207,8 +271,9 @@ static void display(void)
   glUseProgram(shader->name());
 
   // uniform 変数 transformMatrix に変換行列を設定
-  GgMatrix transformMatrix = projectionMatrix * modelviewMatrix * trackball.get();
+  GgMatrix transformMatrix = projectionMatrix * modelviewMatrix * trackball->get();
   glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, transformMatrix.get());
+  glUniform1f(gravityLocation, GRAVITY);
 
   // 点群の描画
   drops->draw();
@@ -232,7 +297,7 @@ static void resize(int w, int h)
   projectionMatrix.loadPerspective(GG_DEG_TO_RAD(30.0f), (GLfloat)w / (GLfloat)h, 3.0f, 7.0f);
 
   // トラックボールする範囲
-  trackball.region(w, h);
+  trackball->region(w, h);
 }
 
 /*
@@ -240,7 +305,8 @@ static void resize(int w, int h)
 */
 static void keyboard(unsigned char key, int x, int y)
 {
-  switch (key) {
+  switch (key)
+  {
     // ESC, q, Q のタイプで終了
     case '\033':
     case 'q':
@@ -270,15 +336,18 @@ static int pressed;
 */
 static void mouse(int button, int state, int x, int y)
 {
-  switch (pressed = button) {
+  switch (pressed = button)
+  {
     case GLUT_LEFT_BUTTON:
-      if (state == GLUT_DOWN) {
+      if (state == GLUT_DOWN)
+      {
         // トラックボール開始
-        trackball.start(x, y);
+        trackball->start(x, y);
       }
-      else {
+      else
+      {
         // トラックボール停止
-        trackball.stop(x, y);
+        trackball->stop(x, y);
       }
       break;
     default:
@@ -291,65 +360,15 @@ static void mouse(int button, int state, int x, int y)
 */
 static void motion(int x, int y)
 {
-  switch (pressed) {
+  switch (pressed)
+  {
     case GLUT_LEFT_BUTTON:
       // トラックボール移動
-      trackball.motion(x, y);
+      trackball->motion(x, y);
       break;
     default:
       break;
   }
-}
-
-/*
-** 後始末
-*/
-static void leave(void)
-{
-  // 点データの削除
-  delete drops;
-
-  // シェーダの削除
-  delete shader;
-}
-
-/*
-** 初期化
-*/
-static void init(void)
-{
-  // ゲームグラフィックス特論の都合にもとづく初期化
-  ggInit();
-
-  // 点データ
-  drops = new GgDrops(100000);
-
-  // Transform Feedback する varying 変数
-  const static char *varyings[] = { "position", "velocity" };
-
-  // シェーダーのソースファイルの読み込み
-  shader = new GgShader("simple.vert", "simple.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
-
-  // attribute 変数 pos の場所の取得
-  drops->ploc(0, glGetAttribLocation(shader->name(), "pos"));
-
-  // attribute 変数 vel の場所の取得
-  drops->ploc(1, glGetAttribLocation(shader->name(), "vel"));
-
-  // uniform 変数 transformMatrix の場所の取得
-  transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
-
-  // 視野変換行列の設定
-  modelviewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-
-  // 背景色の設定
-  glClearColor(0.0f, 0.1f, 0.3f, 1.0f);
-
-  // 隠面消去処理の有効化
-  glEnable(GL_DEPTH_TEST);
-
-  // 後始末
-  atexit(leave);
 }
 
 /*
