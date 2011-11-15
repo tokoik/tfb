@@ -44,12 +44,8 @@ void gg::ggInit(void)
   }
 
   // Swap Interval ÇÃê›íË
-#if defined(__APPLE__) && !defined(X11)
-  int swap_interval = 1;
-  CGLContextObj cgl_context = CGLGetCurrentContext();
-  if (!CGLSetParameter(cgl_context, kCGLCPSwapInterval, &swap_interval))
-    return;
-#elif defined(X11)
+#if defined(X11)
+#  if !defined(__APPLE__)
   Display *dpy = glXGetCurrentDisplay();
   GLXDrawable drawable = glXGetCurrentDrawable();
   if (drawable)
@@ -57,6 +53,12 @@ void gg::ggInit(void)
     glXSwapIntervalEXT(dpy, drawable, 1);
     return;
   }
+#  endif
+#elif defined(__APPLE__)
+  int swap_interval = 1;
+  CGLContextObj cgl_context = CGLGetCurrentContext();
+  if (!CGLSetParameter(cgl_context, kCGLCPSwapInterval, &swap_interval))
+    return;
 #elif defined(WIN32)
   GLenum err = glewInit();
   if (err != GLEW_OK)
