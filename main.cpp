@@ -7,15 +7,10 @@
 // 補助ライブラリの名前空間
 using namespace gg;
 
-// 点の数
-#define POINTS 100000
-
 // シェーダ
 static GgShader *shader;
 
-/*
-** 変換行列
-*/
+// 変換行列
 static GgMatrix projectionMatrix;
 static GgMatrix modelviewMatrix;
 static GLint transformMatrixLocation;
@@ -33,6 +28,9 @@ class GgDrops
 
   // 頂点属性の場所
   GLint location[4];
+
+  // 偶数・奇数フレーム
+  static int frame;
 
 protected:
 
@@ -60,27 +58,56 @@ public:
   virtual ~GgDrops(void) {}
 
   // コンストラクタ
-  GgDrops(void) {}
-
-  // コンストラクタ
   //    n: 頂点数, pos: 頂点の初期位置, vel: 頂点の初期速度
-  GgDrops(int n = 10000)
+  GgDrops(int points = 10000)
   {
+    // 持続時間
+    static const float tmax = 500.0f;
+    // 重力
+    static const float g = -4.0f / (tmax * tmax);
+    // 発生時刻
+    float *btime = new float[points];
+    for (int i = 0; i < points; ++i) btime[i] = tmax * (float)rand() / (float)RAND_MAX;
+
     // 一つ目の頂点バッファオブジェクト
-    glBindBuffer(GL_ARRAY_BUFFER, vertex[0].name());
-    glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_DYNAMIC_COPY);
+    vertex[0].load(GL_ARRAY_BUFFER, points, 0, GL_DYNAMIC_COPY);
     GLfloat (*pos)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
 
     // 頂点の初期位置の設定
-    for (int i = 0; i < POINTS; ++i)
+    for (int i = 0; i < points; ++i)
     {
+      float t = btime[i] * btime[i];
+
       pos[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-      pos[i][1] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+      pos[i][1] = 1.0f + 0.5f * g * t;
       pos[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
     }
 
     // 一つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間からアンマップ
     glUnmapBuffer(GL_ARRAY_BUFFER);
+
+    // 二つ目の頂点バッファオブジェクト
+    vertex[1].load(GL_ARRAY_BUFFER, points, 0, GL_DYNAMIC_COPY);
+    GLfloat (*vel)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+
+    // 頂点の初速度の設定
+    for (int i = 0; i < points; ++i) {
+      vel[i][0] = 0.0f;
+      vel[i][1] = g * btime[i];
+      vel[i][2] = 0.0f;
+    }
+
+    // 二つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間からアンマップ
+    glUnmapBuffer(GL_ARRAY_BUFFER);
+
+    // 三つ目の頂点バッファオブジェクト
+    vertex[2].load(GL_ARRAY_BUFFER, points, 0, GL_DYNAMIC_COPY);
+
+    // 四つ目の頂点バッファオブジェクト
+    vertex[3].load(GL_ARRAY_BUFFER, points, 0, GL_DYNAMIC_COPY);
+
+    // 時刻用に確保したメモリの開放
+    delete[] btime;
   }
 
   // コピーコンストラクタ
@@ -117,12 +144,50 @@ public:
   }
 
   // 点群を描画する手続き
-  virtual void draw(GLenum mode = GL_POINTS);
+  virtual void draw(GLenum mode = GL_POINTS)
+  {
+    // 一つ目の頂点バッファオブジェクトを attribute 変数 pos の頂点属性に設定する
+    glBindBuffer(GL_ARRAY_BUFFER, pbuf(0 + frame));
+    glEnableVertexAttribArray(ploc(0));
+    glVertexAttribPointer(ploc(0), 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+    // 二つ目の頂点バッファオブジェクトを attribute 変数 vel の頂点属性に設定する
+    glBindBuffer(GL_ARRAY_BUFFER, pbuf(1 + frame));
+    glEnableVertexAttribArray(ploc(1));
+    glVertexAttribPointer(ploc(1), 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+    // 三つ目の頂点バッファオブジェクトを pos のターゲットとして指定
+    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 0, pbuf(2 - frame));
+
+    // 四つ目の頂点バッファオブジェクトをターゲットとして指定
+    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, pbuf(3 - frame));
+
+    // Transform Feedback 開始
+    //glBeginQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, query);
+    glBeginTransformFeedback(GL_POINTS);
+
+    int x = pnum(0);
+    // 図形の描画
+    glDrawArrays(mode, 0, pnum(0));
+
+    // Transform Feedback 終了
+    glEndTransformFeedback();
+    //glEndQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN);
+    //glGetQueryObjectuiv(query, GL_QUERY_RESULT, &primitives_written);
+    //printf("%d, %d\n", frame, primitives_written);
+
+    // attribute 変数の頂点属性の設定を解除
+    glDisableVertexAttribArray(ploc(0));
+    glDisableVertexAttribArray(ploc(1));
+
+    // 偶数・奇数フレームの入れ替え
+    frame = 2 - frame;
+  }
+
 };
 
-static GLuint buffer[4];
-static GLint pointLocation;
-static GLint motionLocation;
+int GgDrops::frame = 0;
+static GgDrops *drops;
 
 /*
 **トラックボール処理
@@ -134,7 +199,6 @@ static GgTrackball trackball;
 */
 static void display(void)
 {
-  static int frame = 0;
   //GLuint query, primitives_written = 0;
 
   // 画面クリア
@@ -147,55 +211,12 @@ static void display(void)
   GgMatrix transformMatrix = projectionMatrix * modelviewMatrix * trackball.get();
   glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, transformMatrix.get());
 
-  // attribute 変数 point に頂点属性を設定
-  glEnableVertexAttribArray(pointLocation);
-
-  // 一つ目の頂点バッファオブジェクトを指定
-  glBindBuffer(GL_ARRAY_BUFFER, buffer[frame]);
-
-  // 頂点属性の格納場所と書式を指定
-  glVertexAttribPointer(pointLocation, 3, GL_FLOAT, GL_FALSE, 0, 0);
-
-  // 二つ目の頂点バッファオブジェクトをターゲットとして指定
-  glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 0, buffer[1 - frame]);
-
-  // attribute 変数 motion に頂点属性を設定
-  glEnableVertexAttribArray(motionLocation);
-
-  // 三つ目の頂点バッファオブジェクトを指定
-  glBindBuffer(GL_ARRAY_BUFFER, buffer[2 + frame]);
-
-  // 頂点属性の格納場所と書式を指定
-  glVertexAttribPointer(motionLocation, 3, GL_FLOAT, GL_FALSE, 0, 0);
-
-  // 四つ目の頂点バッファオブジェクトをターゲットとして指定
-  glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, buffer[3 - frame]);
-
-  // Transform Feedback 開始
-  //glBeginQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, query);
-  glBeginTransformFeedback(GL_POINTS);
-
-  // 図形の描画
-  glDrawArrays(GL_POINTS, 0, POINTS);
-
-  // Transform Feedback 終了
-  glEndTransformFeedback();
-  //glEndQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN);
-  //glGetQueryObjectuiv(query, GL_QUERY_RESULT, &primitives_written);
-  //printf("%d, %d\n", frame, primitives_written);
-
-  // 頂点バッファオブジェクトの指定の解除
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-  // attribute 変数 point の頂点属性の設定を解除
-  glDisableVertexAttribArray(pointLocation);
+  // 点群の描画
+  drops->draw();
 
   // シェーダプログラムの指定の解除
   glUseProgram(0);
   
-  // 頂点バッファオブジェクトのダブルバッファリング
-  frame = 1 - frame;
-
   // ダブルバッファリング
   glutSwapBuffers();
 }
@@ -286,11 +307,11 @@ static void motion(int x, int y)
 */
 static void leave(void)
 {
+  // 点データの削除
+  delete drops;
+
   // シェーダの削除
   delete shader;
-
-  // 頂点バッファオブジェクトの削除
-  glDeleteBuffers(sizeof buffer / sizeof buffer[0], buffer);
 }
 
 /*
@@ -301,79 +322,26 @@ static void init(void)
   // ゲームグラフィックス特論の都合にもとづく初期化
   ggInit();
 
+  // 点データ
+  drops = new GgDrops(100000);
+
   // Transform Feedback する varying 変数
   const static char *varyings[] = { "position", "velocity" };
 
   // シェーダーのソースファイルの読み込み
   shader = new GgShader("simple.vert", "simple.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
 
+  // attribute 変数 pos の場所の取得
+  drops->ploc(0, glGetAttribLocation(shader->name(), "pos"));
+
+  // attribute 変数 vel の場所の取得
+  drops->ploc(1, glGetAttribLocation(shader->name(), "vel"));
+
   // uniform 変数 transformMatrix の場所の取得
   transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
 
-  // attribute 変数 point の場所の取得
-  pointLocation = glGetAttribLocation(shader->name(), "point");
-
-  // attribute 変数 motion の場所の取得
-  motionLocation = glGetAttribLocation(shader->name(), "motion");
-
   // 視野変換行列の設定
   modelviewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-
-  // 頂点バッファオブジェクトの作成
-  glGenBuffers(sizeof buffer / sizeof buffer[0], buffer);
-
-  // 一つ目の頂点バッファオブジェクト
-  glBindBuffer(GL_ARRAY_BUFFER, buffer[0]);
-
-  // 一つ目の頂点バッファオブジェクトのメモリを確保
-  glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_STATIC_DRAW);
-
-  // 一つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間にマップ
-  GLfloat (*point)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
-
-  // 頂点の初期位置の設定
-  for (int i = 0; i < POINTS; ++i) {
-    point[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-    point[i][1] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-    point[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-  }
-
-  // 一つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間からアンマップ
-  glUnmapBuffer(GL_ARRAY_BUFFER);
-
-  // 二つ目の頂点バッファオブジェクト
-  glBindBuffer(GL_ARRAY_BUFFER, buffer[1]);
-
-  // 二つ目の頂点バッファオブジェクトのメモリを確保
-  glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_STATIC_DRAW);
-
-  // 三つ目の頂点バッファオブジェクト
-  glBindBuffer(GL_ARRAY_BUFFER, buffer[2]);
-
-  // 三つ目の頂点バッファオブジェクトのメモリを確保
-  glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_STATIC_DRAW);
-
-  // 三つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間にマップ
-  GLfloat (*motion)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
-
-  // 頂点の初速度の設定
-  for (int i = 0; i < POINTS; ++i) {
-    motion[i][0] = 0.0f;
-    motion[i][1] = 0.0f;
-    motion[i][2] = 0.0f;
-  }
-
-  // 三つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間からアンマップ
-  glUnmapBuffer(GL_ARRAY_BUFFER);
-
-  // 四つ目の頂点バッファオブジェクト
-  glBindBuffer(GL_ARRAY_BUFFER, buffer[3]);
-
-  // 四つ目の頂点バッファオブジェクトのメモリを確保
-  glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_STATIC_DRAW);
-
-  // 頂点バッファオブジェクトの指定の解除
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
 
   // 背景色の設定
   glClearColor(0.0f, 0.1f, 0.3f, 1.0f);

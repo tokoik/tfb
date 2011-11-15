@@ -1123,11 +1123,10 @@ bool gg::GgShader::load(const char *vert, const char *frag,
 */
 void gg::GgPoints::draw(GLenum mode)
 {
-  glEnableVertexAttribArray(ploc());
   glBindBuffer(GL_ARRAY_BUFFER, pbuf());
+  glEnableVertexAttribArray(ploc());
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
   glDrawArrays(mode, 0, pnum());
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
   glDisableVertexAttribArray(ploc());
 }
 
@@ -1136,14 +1135,13 @@ void gg::GgPoints::draw(GLenum mode)
 */
 void gg::GgTriangles::draw(GLenum mode)
 {
+  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
   glEnableVertexAttribArray(ploc());
-  glEnableVertexAttribArray(nloc());
-  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
   glVertexAttribPointer(ploc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
+  glBindBuffer(GL_ARRAY_BUFFER, nbuf());
+  glEnableVertexAttribArray(nloc());
   glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
   glDrawArrays(mode, 0, pnum());
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
   glDisableVertexAttribArray(ploc());
   glDisableVertexAttribArray(nloc());
 }
@@ -1153,16 +1151,14 @@ void gg::GgTriangles::draw(GLenum mode)
 */
 void gg::GgMesh::draw(GLenum mode)
 {
-  glEnableVertexAttribArray(ploc());
-  glEnableVertexAttribArray(nloc());
   glBindBuffer(GL_ARRAY_BUFFER, pbuf());
+  glEnableVertexAttribArray(ploc());
   glVertexAttribPointer(ploc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
   glBindBuffer(GL_ARRAY_BUFFER, nbuf());
+  glEnableVertexAttribArray(nloc());
   glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, fbuf());
   glDrawElements(mode, fnum() * 3, GL_UNSIGNED_INT, 0);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
   glDisableVertexAttribArray(ploc());
   glDisableVertexAttribArray(nloc());
 }

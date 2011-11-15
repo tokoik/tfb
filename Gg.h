@@ -934,7 +934,6 @@ namespace gg
       size = sizeof (T) * n;
       glBindBuffer(target, object);
       glBufferData(target, size, data, usage);
-      glBindBuffer(target, 0);
     }
 
     // バッファオブジェクト名を得る
