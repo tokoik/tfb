@@ -44,7 +44,7 @@ static void display(void)
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // シェーダプログラムの適用
-  glUseProgram(shader->get());
+  glUseProgram(shader->name());
 
   // uniform 変数 transformMatrix に変換行列を設定
   GgMatrix transformMatrix = projectionMatrix * modelviewMatrix * trackball.get();
@@ -211,13 +211,13 @@ static void init(void)
   shader = new GgShader("simple.vert", "simple.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
 
   // uniform 変数 transformMatrix の場所の取得
-  transformMatrixLocation = glGetUniformLocation(shader->get(), "transformMatrix");
+  transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
 
   // attribute 変数 point の場所の取得
-  pointLocation = glGetAttribLocation(shader->get(), "point");
+  pointLocation = glGetAttribLocation(shader->name(), "point");
 
   // attribute 変数 motion の場所の取得
-  motionLocation = glGetAttribLocation(shader->get(), "motion");
+  motionLocation = glGetAttribLocation(shader->name(), "motion");
 
   // 視野変換行列の設定
   modelviewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);

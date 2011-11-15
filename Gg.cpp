@@ -839,18 +839,18 @@ gg::GgQuaternion gg::GgQuaternion::normalize(void) const
 /*
 ** テクスチャ：RGB/RGBA 形式の RAW 画像ファイルの読み込み
 */
-void gg::GgTexture::load(const char *name, int width, int height, GLenum format) const
+void gg::GgTexture::load(const char *filename, int width, int height, GLenum format) const
 {
   // テクスチャの読み込み先
   char *image = 0;
 
   // テクスチャファイルを開く
-  std::ifstream file(name, std::ios::binary);
+  std::ifstream file(filename, std::ios::binary);
 
   if (file.fail())
   {
     // 開けなかった
-    std::cerr << "Waring: Can't open texture file: " << name << std::endl;
+    std::cerr << "Waring: Can't open texture file: " << filename << std::endl;
   }
   else
   {
@@ -869,7 +869,7 @@ void gg::GgTexture::load(const char *name, int width, int height, GLenum format)
     if (file.bad())
     {
       // うまく読み込めなかった
-      std::cerr << "Warning: Could not read texture file: " << name << std::endl;
+      std::cerr << "Warning: Could not read texture file: " << filename << std::endl;
     }
     file.close();
   }
@@ -878,7 +878,7 @@ void gg::GgTexture::load(const char *name, int width, int height, GLenum format)
   glPixelStorei(GL_UNPACK_ALIGNMENT, (format == GL_RGBA) ? 4 : 1);
 
   // テクスチャを割り当てる
-  glBindTexture(GL_TEXTURE_2D, get());
+  glBindTexture(GL_TEXTURE_2D, name());
   glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, image);
 
   // バイリニア（ミップマップなし），エッジでクランプ
@@ -894,7 +894,7 @@ void gg::GgTexture::load(const char *name, int width, int height, GLenum format)
 /*
 ** 法線マップ：高さマップ用のグレースケール RAW 画像ファイルの読み込んで法線マップを作成する
 */
-void gg::GgNormalTexture::load(const char *name, int width, int height, float nz) const
+void gg::GgNormalTexture::load(const char *filename, int width, int height, float nz) const
 {
   // 高さマップの読み込み先
   GLubyte *hmap = 0;
@@ -903,12 +903,12 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
   GLfloat (*nmap)[4] = 0;
 
   // テクスチャファイルを開く
-  std::ifstream file(name, std::ios::binary);
+  std::ifstream file(filename, std::ios::binary);
 
   if (file.fail())
   {
     // 開けなかった
-    std::cerr << "Waring: Can't open texture file: " << name << std::endl;
+    std::cerr << "Waring: Can't open texture file: " << filename << std::endl;
   }
   else
   {
@@ -928,7 +928,7 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
     if (file.bad())
     {
       // うまく読み込めなかった
-      std::cerr << "Warning: Could not read texture file: " << name << std::endl;
+      std::cerr << "Warning: Could not read texture file: " << filename << std::endl;
     }
     file.close();
 
@@ -955,7 +955,7 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
   // テクスチャを割り当てる
-  glBindTexture(GL_TEXTURE_2D, get());
+  glBindTexture(GL_TEXTURE_2D, name());
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_FLOAT, nmap);
 
   // バイリニア（ミップマップなし），エッジでクランプ
@@ -972,17 +972,17 @@ void gg::GgNormalTexture::load(const char *name, int width, int height, float nz
 /*
 ** シェーダ：ソースプログラムをメモリに読み込む
 */
-bool gg::GgShader::readShaderSource(GLuint shader, const char *name)
+bool gg::GgShader::readShaderSource(GLuint shader, const char *filename)
 {
   bool ret = false; // 終了ステータス（false ならエラー）
 
   // ソースファイルを開く
-  std::ifstream file(name, std::ios::binary);
+  std::ifstream file(filename, std::ios::binary);
 
   if (file.fail())
   {
     // 開けなかった
-    std::cerr << "Error: Can't open source file: " << name << std::endl;
+    std::cerr << "Error: Can't open source file: " << filename << std::endl;
   }
   else
   {
@@ -1000,7 +1000,7 @@ bool gg::GgShader::readShaderSource(GLuint shader, const char *name)
     if (file.bad())
     {
       // うまく読み込めなかった
-      std::cerr << "Error: Could not read souce file: " << name << std::endl;
+      std::cerr << "Error: Could not read souce file: " << filename << std::endl;
     }
     else
     {
@@ -1348,13 +1348,13 @@ void gg::GgSphere::resize(GLfloat diameter, int slices, int stacks)
 /*
 ** 三角形分割された Alias OBJ 形式のデータ：ファイルの読み込み
 */
-bool gg::GgObj::loadfile(const char *name, GLfloat size)
+bool gg::GgObj::loadfile(const char *filename, GLfloat size)
 {
   // ファイルの読み込み
-  std::ifstream file(name, std::ios::binary);
+  std::ifstream file(filename, std::ios::binary);
   if (file.fail())
   {
-    std::cerr << "Can't open file: " << name << std::endl;
+    std::cerr << "Can't open file: " << filename << std::endl;
     return false;
   }
   

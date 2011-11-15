@@ -700,13 +700,13 @@ namespace gg
 
     // コンストラクタ
     GgTexture(
-      const char *name,                   // 画像ファイル名（3/4 チャネルの RAW 画像）
+      const char *filename,               // 画像ファイル名（3/4 チャネルの RAW 画像）
       int width, int height,              // 画像の幅と高さ（2^n 画素）
       GLenum format = GL_RGB              // 読み込む画像の書式 (GL_RGB/GL_RGBA)
       )
     {
       glGenTextures(1, &texture);
-      load(name, width, height, format);
+      load(filename, width, height, format);
     }
 
     // コピーコンストラクタ
@@ -728,11 +728,11 @@ namespace gg
     }
 
     // 拡散反射色テクスチャを読み込む
-    //    name: ファイル名, width, height: 幅と高さ (2^n), format: GL_RGB か GL_RGBA
-    void load(const char *name, int width, int height, GLenum format = GL_RGB) const;
+    //    filename: ファイル名, width, height: 幅と高さ (2^n), format: GL_RGB か GL_RGBA
+    void load(const char *filename, int width, int height, GLenum format = GL_RGB) const;
 
     // テクスチャオブジェクトを参照する
-    GLuint get(void) const
+    GLuint name(void) const
     {
       return texture;
     }
@@ -756,12 +756,12 @@ namespace gg
 
     // コンストラクタ
     GgNormalTexture(
-      const char *name,                   // 画像ファイル名（1 チャネルの RAW 画像）
+      const char *filename,               // 画像ファイル名（1 チャネルの RAW 画像）
       int width, int height,              // 画像の幅と高さ（2^n 画素）
       float nz = 1.0f                     // 法線マップの z 成分の値
       ) : GgTexture()                     // テクスチャオブジェクトを作成する
     {
-      load(name, width, height, nz);
+      load(filename, width, height, nz);
     }
 
     // コピーコンストラクタ
@@ -780,8 +780,8 @@ namespace gg
     }
 
     // 高さマップを読み込んで法線マップを作成する
-    //    name: ファイル名, width, height: 幅と高さ (2^n), nz: 法線マップの z 成分の値
-    void load(const char *name, int width, int height, float nz = 1.0f) const;
+    //    filename: ファイル名, width, height: 幅と高さ (2^n), nz: 法線マップの z 成分の値
+    void load(const char *filename, int width, int height, float nz = 1.0f) const;
   };
 
   /*
@@ -796,7 +796,7 @@ namespace gg
     GLuint program;
 
     // シェーダのソースプログラムを読み込む
-    bool readShaderSource(GLuint shader, const char *name);
+    bool readShaderSource(GLuint shader, const char *filename);
 
     // シェーダのソースプログラムのコンパイル情報を表示する
     void printShaderInfoLog(GLuint shader);
@@ -857,7 +857,7 @@ namespace gg
       int nvarying = 0, const char **varyings = 0);
 
     // プログラム名を取得する
-    GLuint get(void) const
+    GLuint name(void) const
     {
       return program;
     }
@@ -1372,10 +1372,10 @@ namespace gg
 
     // コンストラクタ
     //    Alias OBJ 形式のファイルを読み込んでインスタンスを作成する
-    //    name: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
-    GgObj(const char *name, GLfloat scale = 0.0f)
+    //    filename: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
+    GgObj(const char *filename, GLfloat scale = 0.0f)
     {
-      loadfile(name, scale);
+      loadfile(filename, scale);
     }
 
      // コピーコンストラクタ
@@ -1394,8 +1394,8 @@ namespace gg
     }
     
     // Alias OBJ 形式のファイルを読み込む
-    //    name: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
-    bool loadfile(const char *name, GLfloat scale = 0.0f);
+    //    filename: ファイル名, scale: 0 でなければ中心を原点にして各軸方向の大きさの最大値を scale にする
+    bool loadfile(const char *filename, GLfloat scale = 0.0f);
   };
 
   /*
