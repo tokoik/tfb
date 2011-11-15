@@ -61,10 +61,10 @@ public:
   //    n: 頂点数, pos: 頂点の初期位置, vel: 頂点の初期速度
   GgDrops(int points = 10000)
   {
-    // 持続時間
-    static const float tmax = 500.0f;
     // 重力
-    static const float g = -4.0f / (tmax * tmax);
+    static const float g = -0.0001;
+    // 持続時間
+    static const float tmax = sqrt(-4.0f / g);
     // 発生時刻
     float *btime = new float[points];
     for (int i = 0; i < points; ++i) btime[i] = tmax * (float)rand() / (float)RAND_MAX;
