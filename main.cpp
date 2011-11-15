@@ -166,7 +166,6 @@ public:
     //glBeginQuery(GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN, query);
     glBeginTransformFeedback(GL_POINTS);
 
-    int x = pnum(0);
     // ê}å`ÇÃï`âÊ
     glDrawArrays(mode, 0, pnum(0));
 
