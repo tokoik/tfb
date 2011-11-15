@@ -1140,12 +1140,12 @@ bool gg::GgShader::load(const char *vert, const char *frag,
 */
 void gg::GgPoints::draw(GLenum mode)
 {
-  glEnableVertexAttribArray(vloc());
-  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+  glEnableVertexAttribArray(ploc());
+  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
-  glDrawArrays(mode, 0, vnum());
+  glDrawArrays(mode, 0, pnum());
   glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glDisableVertexAttribArray(vloc());
+  glDisableVertexAttribArray(ploc());
 }
 
 /*
@@ -1153,15 +1153,15 @@ void gg::GgPoints::draw(GLenum mode)
 */
 void gg::GgTriangles::draw(GLenum mode)
 {
-  glEnableVertexAttribArray(vloc());
+  glEnableVertexAttribArray(ploc());
   glEnableVertexAttribArray(nloc());
-  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
-  glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
+  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
+  glVertexAttribPointer(ploc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
   glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
-  glDrawArrays(mode, 0, vnum());
+  glDrawArrays(mode, 0, pnum());
   glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glDisableVertexAttribArray(vloc());
+  glDisableVertexAttribArray(ploc());
   glDisableVertexAttribArray(nloc());
 }
 
@@ -1170,17 +1170,17 @@ void gg::GgTriangles::draw(GLenum mode)
 */
 void gg::GgMesh::draw(GLenum mode)
 {
-  glEnableVertexAttribArray(vloc());
+  glEnableVertexAttribArray(ploc());
   glEnableVertexAttribArray(nloc());
-  glBindBuffer(GL_ARRAY_BUFFER, vbuf());
-  glVertexAttribPointer(vloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glBindBuffer(GL_ARRAY_BUFFER, pbuf());
+  glVertexAttribPointer(ploc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
   glBindBuffer(GL_ARRAY_BUFFER, nbuf());
   glVertexAttribPointer(nloc(), 3, GL_FLOAT, GL_FALSE, 0, 0);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, fbuf());
   glDrawElements(mode, fnum() * 3, GL_UNSIGNED_INT, 0);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
   glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glDisableVertexAttribArray(vloc());
+  glDisableVertexAttribArray(ploc());
   glDisableVertexAttribArray(nloc());
 }
 

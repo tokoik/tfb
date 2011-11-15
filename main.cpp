@@ -21,8 +21,105 @@ static GgMatrix modelviewMatrix;
 static GLint transformMatrixLocation;
 
 /*
-** 頂点属性
+** 落下する点群
+**
+**    頂点バッファオブジェクトを使用する形状データのための基底クラス
 */
+class GgDrops
+  : public GgShape
+{
+  // 頂点バッファオブジェクト
+  GgBuffer<GLfloat[3]> vertex[4];
+
+  // 頂点属性の場所
+  GLint location[4];
+
+protected:
+
+  // バッファオブジェクト名を得る
+  GLuint pbuf(int i) const
+  {
+    return vertex[i].name();
+  }
+
+  // データの数を得る
+  unsigned int pnum(int i) const
+  {
+    return vertex[i].n();
+  }
+
+  // 頂点属性の場所を得る
+  GLint ploc(int i) const
+  {
+    return location[i];
+  }
+
+public:
+
+  // デストラクタ
+  virtual ~GgDrops(void) {}
+
+  // コンストラクタ
+  GgDrops(void) {}
+
+  // コンストラクタ
+  //    n: 頂点数, pos: 頂点の初期位置, vel: 頂点の初期速度
+  GgDrops(int n, const GLfloat (*pos)[3], const GLfloat (*vel)[3])
+  {
+    // 一つ目の頂点バッファオブジェクト
+    glBindBuffer(GL_ARRAY_BUFFER, vertex[0].name);
+    glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_DYNAMIC_COPY);
+    GLfloat (*point)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+
+    // 頂点の初期位置の設定
+    for (int i = 0; i < POINTS; ++i) {
+      point[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+      point[i][1] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+      point[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+    }
+
+    // 一つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間からアンマップ
+    glUnmapBuffer(GL_ARRAY_BUFFER);
+    load(n, pos, vel);
+  }
+
+  // コピーコンストラクタ
+  GgDrops(const GgDrops &o)
+    : GgShape(o)
+  {
+    for (int i = 0; i < 4; ++i)
+    {
+      vertex[i] = o.vertex[i];
+      location[i] = o.location[i];
+    }
+  }
+
+  // 代入演算子
+  GgDrops &operator=(const GgDrops &o)
+  {
+    if (this != &o)
+    {
+      GgShape::operator=(o);
+      for (int i = 0; i < 4; ++i)
+      {
+        vertex[i] = o.vertex[i];
+        location[i] = o.location[i];
+      }
+    }
+
+    return *this;
+  }
+
+  // 頂点属性の場所を設定する
+  void ploc(int i, GLint l)
+  {
+    location[i] = l;
+  }
+
+  // 点群を描画する手続き
+  virtual void draw(GLenum mode = GL_POINTS);
+};
+
 static GLuint buffer[4];
 static GLint pointLocation;
 static GLint motionLocation;

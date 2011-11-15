@@ -992,19 +992,19 @@ namespace gg
   protected:
 
     // バッファオブジェクト名を得る
-    GLuint vbuf(void) const
+    GLuint pbuf(void) const
     {
       return position.name();
     }
 
     // データの数を得る
-    unsigned int vnum(void) const
+    unsigned int pnum(void) const
     {
       return position.n();
     }
 
     // 頂点属性の場所を得る
-    GLint vloc(void) const
+    GLint ploc(void) const
     {
       return location;
     }
@@ -1053,7 +1053,7 @@ namespace gg
     }
 
     // 頂点属性の場所を設定する
-    void vloc(GLint l)
+    void ploc(GLint l)
     {
       location = l;
     }
