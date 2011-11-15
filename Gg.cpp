@@ -49,6 +49,14 @@ void gg::ggInit(void)
   CGLContextObj cgl_context = CGLGetCurrentContext();
   if (!CGLSetParameter(cgl_context, kCGLCPSwapInterval, &swap_interval))
     return;
+#elif defined(X11)
+  Display *dpy = glXGetCurrentDisplay();
+  GLXDrawable drawable = glXGetCurrentDrawable();
+  if (drawable)
+  {
+    glXSwapIntervalEXT(dpy, drawable, 1);
+    return;
+  }
 #elif defined(WIN32)
   GLenum err = glewInit();
   if (err != GLEW_OK)
@@ -56,42 +64,14 @@ void gg::ggInit(void)
     std::cerr <<  "Error: " << glewGetErrorString(err) << std::endl;
     exit(1);
   }
-#  if defined(WIN32)
-#    if defined(WGLEW_EXT_swap_control)
+#  if defined(WGLEW_EXT_swap_control)
   if (WGLEW_EXT_swap_control)
   {
     wglSwapIntervalEXT(1);
     return;
   }
-#    endif
-#  elif defined(X11)
-#    if defined(GLXEW_SGI_swap_control)
-  if (GLXEW_SGI_swap_control)
-  {
-    glXSwapIntervalSGI(1);
-    return;
-  }
-#    endif
-#    if defined(GLXEW_MESA_swap_contro)
-  if (!GLXEW_MESA_swap_control)
-  {
-    glXSwapIntervalMESA(1);
-    return;
-  }
-#    endif
-#    if defined(GLXEW_EXT_swap_control)
-  if (!GLXEW_EXT_swap_control)
-  {
-    Display *dpy = glXGetCurrentDisplay();
-    GLXDrawable drawable = glXGetCurrentDrawable();
-    if (drawable)
-    {
-      glXSwapIntervalEXT(dpy, drawable, 1);
-      return;
-    }
-  }
-#    endif
 #  endif
+#else
   std::cerr << "Warning: Could not set swap interval" << std::endl;
 #endif
 }

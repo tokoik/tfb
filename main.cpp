@@ -64,23 +64,22 @@ public:
 
   // コンストラクタ
   //    n: 頂点数, pos: 頂点の初期位置, vel: 頂点の初期速度
-  GgDrops(int n, const GLfloat (*pos)[3], const GLfloat (*vel)[3])
+  GgDrops(int n = 10000)
   {
     // 一つ目の頂点バッファオブジェクト
-    glBindBuffer(GL_ARRAY_BUFFER, vertex[0].name);
+    glBindBuffer(GL_ARRAY_BUFFER, vertex[0].name());
     glBufferData(GL_ARRAY_BUFFER, sizeof (GLfloat[3]) * POINTS, 0, GL_DYNAMIC_COPY);
-    GLfloat (*point)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+    GLfloat (*pos)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
 
     // 頂点の初期位置の設定
     for (int i = 0; i < POINTS; ++i) {
-      point[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-      point[i][1] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
-      point[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+      pos[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+      pos[i][1] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
+      pos[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
     }
 
     // 一つ目の頂点バッファオブジェクトのメモリをプログラムのメモリ空間からアンマップ
     glUnmapBuffer(GL_ARRAY_BUFFER);
-    load(n, pos, vel);
   }
 
   // コピーコンストラクタ
