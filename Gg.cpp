@@ -378,7 +378,8 @@ gg::GgMatrix &gg::GgMatrix::loadInvert(const GgMatrix &m)
     for (int k = j; ++k < 4;)
     {
       GLfloat a = fabs(plu[k][j] * plu[k][4]);
-      if (a > max) {
+      if (a > max)
+      {
         max = a;
         i = k;
       }
@@ -1484,7 +1485,8 @@ bool gg::GgObj::loadfile(const char *filename, GLfloat size)
   {
     GLfloat a = sqrt(norm[i][0] * norm[i][0] + norm[i][1] * norm[i][1] + norm[i][2] * norm[i][2]);
     
-    if (a != 0.0) {
+    if (a != 0.0)
+    {
       norm[i][0] /= a;
       norm[i][1] /= a;
       norm[i][2] /= a;

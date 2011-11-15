@@ -72,7 +72,8 @@ public:
     GLfloat (*pos)[3] = (GLfloat (*)[3])glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
 
     // ’¸“_‚Ì‰ŠúˆÊ’u‚Ìİ’è
-    for (int i = 0; i < POINTS; ++i) {
+    for (int i = 0; i < POINTS; ++i)
+    {
       pos[i][0] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
       pos[i][1] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
       pos[i][2] = 2.0f * (float)rand() / (float)RAND_MAX - 1.0f;
