@@ -984,7 +984,7 @@ namespace gg
     : public GgShape
   {
     // 頂点バッファオブジェクト
-    GgBuffer<GLfloat[3]> buffer;
+    GgBuffer<GLfloat[3]> position;
 
     // 頂点属性の場所
     GLint location;
@@ -994,13 +994,13 @@ namespace gg
     // バッファオブジェクト名を得る
     GLuint vbuf(void) const
     {
-      return buffer.name();
+      return position.name();
     }
 
     // データの数を得る
     unsigned int vnum(void) const
     {
-      return buffer.n();
+      return position.n();
     }
 
     // 頂点属性の場所を得る
@@ -1018,17 +1018,17 @@ namespace gg
     GgPoints(void) {}
     
     // コンストラクタ
-    //    n: 頂点数, vert: 頂点の位置
-    GgPoints(int n, const GLfloat (*vert)[3])
+    //    n: 頂点数, pos: 頂点の位置
+    GgPoints(int n, const GLfloat (*pos)[3])
     {
-      load(n, vert);
+      load(n, pos);
     }
 
     // コピーコンストラクタ
     GgPoints(const GgPoints &o)
       : GgShape(o)
     {
-      buffer = o.buffer;
+      position = o.position;
       location = o.location;
     }
 
@@ -1038,7 +1038,7 @@ namespace gg
       if (this != &o)
       {
         GgShape::operator=(o);
-        buffer = o.buffer;
+        position = o.position;
         location = o.location;
       }
 
@@ -1046,10 +1046,10 @@ namespace gg
     }
     
     // バッファオブジェクトを確保して頂点を格納する
-    //    n: 頂点数, vert: 頂点の位置
-    void load(int n, const GLfloat (*vert)[3])
+    //    n: 頂点数, pos: 頂点の位置
+    void load(int n, const GLfloat (*pos)[3])
     {
-      buffer.load(GL_ARRAY_BUFFER, n, vert);
+      position.load(GL_ARRAY_BUFFER, n, pos);
     }
 
     // 頂点属性の場所を設定する
@@ -1071,7 +1071,7 @@ namespace gg
     : public GgPoints
   {
     // 法線の頂点バッファオブジェクト
-    GgBuffer<GLfloat[3]> buffer;
+    GgBuffer<GLfloat[3]> normal;
 
     // 頂点属性の場所
     GLint location;
@@ -1081,13 +1081,13 @@ namespace gg
     // バッファオブジェクト名を得る
     GLuint nbuf(void) const
     {
-      return buffer.name();
+      return normal.name();
     }
 
     // データの数を得る
     unsigned int nnum(void) const
     {
-      return buffer.n();
+      return normal.n();
     }
 
     // 頂点属性の場所を得る
@@ -1105,18 +1105,18 @@ namespace gg
     GgTriangles(void) {}
 
     // コンストラクタ
-    //    n: 頂点数, vert: 頂点の位置, norm: 頂点の法線
-    GgTriangles(int n, const GLfloat (*vert)[3], const GLfloat (*norm)[3])
-      : GgPoints(n, vert)
+    //    n: 頂点数, pos: 頂点の位置, norm: 頂点の法線
+    GgTriangles(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3])
+      : GgPoints(n, pos)
     {
-      buffer.load(GL_ARRAY_BUFFER, n, norm);
+      normal.load(GL_ARRAY_BUFFER, n, norm);
     }
 
     // コピーコンストラクタ
     GgTriangles(const GgTriangles &o)
       : GgPoints(o)
     {
-      buffer = o.buffer;
+      normal = o.normal;
     }
 
     // 代入演算子
@@ -1125,18 +1125,18 @@ namespace gg
       if (this != &o)
       {
         GgPoints::operator=(o);
-        buffer = o.buffer;
+        normal = o.normal;
       }
 
       return *this;
     }
     
     // バッファオブジェクトを確保して位置と法線を格納する
-    //    n: 頂点数, vert: 頂点の位置, norm: 頂点の法線
-    void load(int n, const GLfloat (*vert)[3], const GLfloat (*norm)[3])
+    //    n: 頂点数, pos: 頂点の位置, norm: 頂点の法線
+    void load(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3])
     {
-      GgPoints::load(n, vert);
-      buffer.load(GL_ARRAY_BUFFER, n, norm);
+      GgPoints::load(n, pos);
+      normal.load(GL_ARRAY_BUFFER, n, norm);
     }
 
     // 頂点属性の場所を設定する
@@ -1248,20 +1248,20 @@ namespace gg
     : public GgTriangles
   {
     // インデックスバッファオブジェクト
-    GgBuffer<GLuint[3]> buffer;
+    GgBuffer<GLuint[3]> index;
 
   protected:
 
     // バッファオブジェクト名を得る
     GLuint fbuf(void) const
     {
-      return buffer.name();
+      return index.name();
     }
 
     // データの数を得る
     unsigned int fnum(void) const
     {
-      return buffer.n();
+      return index.n();
     }
 
   public:
@@ -1273,19 +1273,19 @@ namespace gg
     GgMesh(void) {}
 
     // コンストラクタ
-    //    n: 頂点数, vert: 頂点の位置, norm:頂点の法線
+    //    n: 頂点数, pos: 頂点の位置, norm:頂点の法線
     //    f: 面数, face: 頂点のインデックスデータ
-    GgMesh(int n, int f, const GLfloat (*vert)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
-      : GgTriangles(n, vert, norm)
+    GgMesh(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
+      : GgTriangles(n, pos, norm)
     {
-      buffer.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
+      index.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
     }
 
     // コピーコンストラクタ
     GgMesh(const GgMesh &o)
       : GgTriangles(o)
     {
-      buffer = o.buffer;
+      index = o.index;
     }
 
     // 代入演算子
@@ -1294,19 +1294,19 @@ namespace gg
       if (this != &o)
       {
         GgTriangles::operator=(o);
-        buffer = o.buffer;
+        index = o.index;
       }
 
       return *this;
     }
 
     // バッファオブジェクトを確保して位置と法線とインデックスを格納する
-    //    n: 頂点数, vert: 頂点の位置, norm:頂点の法線
+    //    n: 頂点数, pos: 頂点の位置, norm:頂点の法線
     //    f: 面数, face: 頂点のインデックスデータ
-    void load(int n, int f, const GLfloat (*vert)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
+    void load(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
     {
-      GgTriangles::load(n, vert, norm);
-      buffer.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
+      GgTriangles::load(n, pos, norm);
+      index.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
     }
 
     // 三角形メッシュを描画する手続き

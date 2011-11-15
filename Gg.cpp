@@ -1189,11 +1189,11 @@ void gg::GgMesh::draw(GLenum mode)
 */
 void gg::GgRectangle::resize(GLfloat w, GLfloat h)
 {
-  GLfloat vert[4][3], norm[4][3];
+  GLfloat pos[4][3], norm[4][3];
   
   for (int i = 0; i < 4; ++i)
   {
-    static const GLfloat v[][2] =
+    static const GLfloat p[][2] =
     {
       { -0.5f, -0.5f },
       {  0.5f, -0.5f },
@@ -1201,9 +1201,9 @@ void gg::GgRectangle::resize(GLfloat w, GLfloat h)
       { -0.5f,  0.5f },
     };
 
-    vert[i][0] = v[i][0] * w;
-    vert[i][1] = v[i][1] * h;
-    vert[i][2] = 0.0f;
+    pos[i][0] = p[i][0] * w;
+    pos[i][1] = p[i][1] * h;
+    pos[i][2] = 0.0f;
     
     norm[i][0] = 0.0f;
     norm[i][1] = 0.0f;
@@ -1211,7 +1211,7 @@ void gg::GgRectangle::resize(GLfloat w, GLfloat h)
   }
 
   // データの登録
-  load(4, vert, norm);
+  load(4, pos, norm);
 }
 
 /*
@@ -1220,16 +1220,16 @@ void gg::GgRectangle::resize(GLfloat w, GLfloat h)
 void gg::GgEllipse::resize(GLfloat w, GLfloat h, int slices)
 {
   // メモリの確保
-  GLfloat (*vert)[3] = 0;
+  GLfloat (*pos)[3] = 0;
   GLfloat (*norm)[3] = 0;
   try
   {
-    vert = new GLfloat[slices][3];
+    pos = new GLfloat[slices][3];
     norm = new GLfloat[slices][3];
   }
   catch (std::bad_alloc e)
   {
-    delete[] vert;
+    delete[] pos;
     delete[] norm;
     throw e;
   }
@@ -1238,9 +1238,9 @@ void gg::GgEllipse::resize(GLfloat w, GLfloat h, int slices)
   {
     float t = 6.283185f * (float)i / (float)slices;
     
-    vert[i][0] = cos(t) * w * 0.5f;
-    vert[i][1] = sin(t) * h * 0.5f;
-    vert[i][2] = 0.0f;
+    pos[i][0] = cos(t) * w * 0.5f;
+    pos[i][1] = sin(t) * h * 0.5f;
+    pos[i][2] = 0.0f;
     
     norm[i][0] = 0.0f;
     norm[i][1] = 0.0f;
@@ -1248,10 +1248,10 @@ void gg::GgEllipse::resize(GLfloat w, GLfloat h, int slices)
   }
   
   // データの登録
-  load(slices, vert, norm);
+  load(slices, pos, norm);
 
   // メモリの解放
-  delete[] vert;
+  delete[] pos;
   delete[] norm;
 }
 
@@ -1265,18 +1265,18 @@ void gg::GgSphere::resize(GLfloat diameter, int slices, int stacks)
   int f = slices * stacks * 2;
   
   // メモリの確保
-  GLfloat (*vert)[3] = 0;
+  GLfloat (*pos)[3] = 0;
   GLfloat (*norm)[3] = 0;
   GLuint (*face)[3] = 0;
   try
   {
-    vert = new GLfloat[n][3];
+    pos = new GLfloat[n][3];
     norm = new GLfloat[n][3];
     face = new GLuint[f][3];
   }
   catch (std::bad_alloc e)
   {
-    delete[] vert;
+    delete[] pos;
     delete[] norm;
     delete[] face;
     throw e;
@@ -1298,9 +1298,9 @@ void gg::GgSphere::resize(GLfloat diameter, int slices, int stacks)
       float z = r * sinf(th);
       
       // 頂点の座標値
-      vert[k][0] = x * diameter * 0.5f;
-      vert[k][1] = y * diameter * 0.5f;
-      vert[k][2] = z * diameter * 0.5f;
+      pos[k][0] = x * diameter * 0.5f;
+      pos[k][1] = y * diameter * 0.5f;
+      pos[k][2] = z * diameter * 0.5f;
       
       // 頂点の法線ベクトル
       norm[k][0] = x;
@@ -1337,10 +1337,10 @@ void gg::GgSphere::resize(GLfloat diameter, int slices, int stacks)
   }
   
   // データの登録
-  load(n, f, vert, norm, face);
+  load(n, f, pos, norm, face);
   
   // メモリの解放
-  delete[] vert;
+  delete[] pos;
   delete[] norm;
   delete[] face;
 }
@@ -1387,20 +1387,20 @@ bool gg::GgObj::loadfile(const char *filename, GLfloat size)
   }
   
   // メモリの確保
-  GLfloat (*vert)[3] = 0;
+  GLfloat (*pos)[3] = 0;
   GLfloat (*norm)[3] = 0;
   GLfloat (*fnorm)[3] = 0;
   GLuint (*face)[3] = 0;
   try
   {
-    vert = new GLfloat[n][3];
+    pos = new GLfloat[n][3];
     norm = new GLfloat[n][3];
     fnorm = new GLfloat[f][3];
     face = new GLuint[f][3];
   }
   catch (std::bad_alloc e)
   {
-    delete[] vert;
+    delete[] pos;
     delete[] norm;
     delete[] fnorm;
     delete[] face;
@@ -1440,9 +1440,9 @@ bool gg::GgObj::loadfile(const char *filename, GLfloat size)
     {
       float x, y, z;
       sscanf(buf, "%*s %f %f %f", &x, &y, &z);
-      vert[n][0] = (x - cx) * scale;
-      vert[n][1] = (y - cy) * scale;
-      vert[n][2] = (z - cz) * scale;
+      pos[n][0] = (x - cx) * scale;
+      pos[n][1] = (y - cy) * scale;
+      pos[n][2] = (z - cz) * scale;
       ++n;
     }
     else if (buf[0] == 'f' && buf[1] == ' ')
@@ -1464,12 +1464,12 @@ bool gg::GgObj::loadfile(const char *filename, GLfloat size)
   // 面法線ベクトルの算出
   for (int i = 0; i < f; ++i)
   {
-    GLfloat dx1 = vert[face[i][1]][0] - vert[face[i][0]][0];
-    GLfloat dy1 = vert[face[i][1]][1] - vert[face[i][0]][1];
-    GLfloat dz1 = vert[face[i][1]][2] - vert[face[i][0]][2];
-    GLfloat dx2 = vert[face[i][2]][0] - vert[face[i][0]][0];
-    GLfloat dy2 = vert[face[i][2]][1] - vert[face[i][0]][1];
-    GLfloat dz2 = vert[face[i][2]][2] - vert[face[i][0]][2];
+    GLfloat dx1 = pos[face[i][1]][0] - pos[face[i][0]][0];
+    GLfloat dy1 = pos[face[i][1]][1] - pos[face[i][0]][1];
+    GLfloat dz1 = pos[face[i][1]][2] - pos[face[i][0]][2];
+    GLfloat dx2 = pos[face[i][2]][0] - pos[face[i][0]][0];
+    GLfloat dy2 = pos[face[i][2]][1] - pos[face[i][0]][1];
+    GLfloat dz2 = pos[face[i][2]][2] - pos[face[i][0]][2];
     
     // 外積
     fnorm[i][0] = dy1 * dz2 - dz1 * dy2;
@@ -1510,10 +1510,10 @@ bool gg::GgObj::loadfile(const char *filename, GLfloat size)
   }
   
   // データの登録
-  load(n, f, vert, norm, face);
+  load(n, f, pos, norm, face);
   
   // メモリの解放
-  delete[] vert;
+  delete[] pos;
   delete[] fnorm;
   delete[] norm;
   delete[] face;
