@@ -871,7 +871,7 @@ namespace gg
   **
   **    頂点／インデックスバッファオブジェクトの基底クラス
   */
-  template <typename T>class GgBuffer
+  template <typename T> class GgBuffer
     : public Gg
   {
     // バッファオブジェクト
@@ -949,7 +949,7 @@ namespace gg
     }
 
     // データの数を得る
-    unsigned int n(void) const
+    unsigned int num(void) const
     {
       return number;
     }
@@ -1002,7 +1002,7 @@ namespace gg
     // データの数を得る
     unsigned int pnum(void) const
     {
-      return position.n();
+      return position.num();
     }
 
     // 頂点属性の場所を得る
@@ -1089,7 +1089,7 @@ namespace gg
     // データの数を得る
     unsigned int nnum(void) const
     {
-      return normal.n();
+      return normal.num();
     }
 
     // 頂点属性の場所を得る
@@ -1263,7 +1263,7 @@ namespace gg
     // データの数を得る
     unsigned int fnum(void) const
     {
-      return index.n();
+      return index.num();
     }
 
   public:

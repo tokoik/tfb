@@ -52,7 +52,7 @@ protected:
   // データの数を得る
   unsigned int pnum(int i) const
   {
-    return vertex[i].n();
+    return vertex[i].num();
   }
 
   // 頂点属性の場所を得る
