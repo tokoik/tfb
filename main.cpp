@@ -198,7 +198,6 @@ public:
 
 static GgDrops *drops = 0;
 
-
 /*
 ** å„énññ
 */
