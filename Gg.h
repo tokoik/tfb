@@ -859,6 +859,12 @@ namespace gg
       const char *geom = 0, GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
       int nvarying = 0, const char **varyings = 0);
 
+    // シェーダプログラムを使用する
+    void use(void) const
+    {
+      glUseProgram(program);
+    }
+    
     // プログラム名を取得する
     GLuint name(void) const
     {
