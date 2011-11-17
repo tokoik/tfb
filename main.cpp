@@ -13,16 +13,9 @@
 // 補助ライブラリの名前空間
 using namespace gg;
 
-// シェーダ
-static GgShader *shader = 0;
-
-// uniform 変数
-static GLint transformMatrixLocation;
-static GLint gravityLocation;
-
 // 変換行列
 static GgMatrix projectionMatrix;
-static GgMatrix modelviewMatrix;
+static GgMatrix viewMatrix;
 
 // トラックボール処理
 static GgTrackball *trackball = 0;
@@ -199,6 +192,68 @@ public:
 static GgDrops *drops = 0;
 
 /*
+** シェーダ
+*/
+class GgDropsShader
+  : public GgShader
+{
+  // プログラム名
+  GgShader *shader;
+  
+  // attribute 変数の場所
+  GLint positionLocation;
+  GLint velocityLocation;
+  
+  // uniform 変数の場所
+  GLint transformMatrixLocation;
+  GLint gravityLocation;
+  
+public:
+  
+  // デストラクタ
+  ~GgDropsShader(void)
+  {
+    delete shader;
+  }
+  
+  // コンストラクタ
+  GgDropsShader(void)
+  {
+    // Transform Feedback する varying 変数
+    const static char *varyings[] = { "pos", "vel" };
+    
+    // シェーダーのソースファイルの読み込み
+    shader = new GgShader("GgDropsShader.vert", "GgDropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
+    positionLocation = glGetAttribLocation(shader->name(), "position");
+    velocityLocation = glGetAttribLocation(shader->name(), "velocity");
+    transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
+    gravityLocation = glGetUniformLocation(shader->name(), "gravity");
+  }
+  
+  // attribute 変数 pos の場所を得る
+  GLint getPositionLocation(void) const
+  {
+    return positionLocation;
+  }
+  
+  // attribute 変数 vel の場所を得る
+  GLint getVelocityLocation(void) const
+  {
+    return velocityLocation;
+  }
+  
+  // シェーダプログラムの選択
+  void use(GgMatrix &matrix, GLfloat gravity) const
+  {
+    glUseProgram(shader->name());
+    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, matrix.get());
+    glUniform1f(gravityLocation, gravity);
+  }
+};
+
+static GgDropsShader *dropsShader = 0;
+
+/*
 ** 後始末
 */
 static void leave(void)
@@ -207,7 +262,7 @@ static void leave(void)
   delete drops;
   
   // シェーダの削除
-  delete shader;
+  delete dropsShader;
   
   // トラックボールの削除
   delete trackball;
@@ -224,26 +279,17 @@ static void init(void)
   // 点データ
   drops = new GgDrops(POINTS, GRAVITY);
   
-  // Transform Feedback する varying 変数
-  const static char *varyings[] = { "position", "velocity" };
+  // 点データ用のシェーダ
+  dropsShader = new GgDropsShader();
   
-  // シェーダーのソースファイルの読み込み
-  shader = new GgShader("simple.vert", "simple.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
+  // attribute 変数 position の場所の取得
+  drops->ploc(0, dropsShader->getPositionLocation());
   
-  // attribute 変数 pos の場所の取得
-  drops->ploc(0, glGetAttribLocation(shader->name(), "pos"));
-  
-  // attribute 変数 vel の場所の取得
-  drops->ploc(1, glGetAttribLocation(shader->name(), "vel"));
-  
-  // uniform 変数 transformMatrix の場所の取得
-  transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
-  
-  // uniform 変数 gravity の場所の取得
-  gravityLocation = glGetUniformLocation(shader->name(), "gravity");
+  // attribute 変数 velocity の場所の取得
+  drops->ploc(1, dropsShader->getVelocityLocation());
   
   // 視野変換行列の設定
-  modelviewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+  viewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
   
   // トラックボール処理
   trackball = new GgTrackball;
@@ -267,13 +313,9 @@ static void display(void)
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
   // シェーダプログラムの適用
-  glUseProgram(shader->name());
-
-  // uniform 変数 transformMatrix に変換行列を設定
-  GgMatrix transformMatrix = projectionMatrix * modelviewMatrix * trackball->get();
-  glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, transformMatrix.get());
-  glUniform1f(gravityLocation, GRAVITY);
-
+  GgMatrix transformMatrix = projectionMatrix * viewMatrix * trackball->get();
+  dropsShader->use(transformMatrix, GRAVITY);
+  
   // 点群の描画
   drops->draw();
 

@@ -9,8 +9,8 @@
 /* Begin PBXBuildFile section */
 		7D31EA5F146FBC2B0028A1AB /* Gg.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7D31EA5E146FBC2B0028A1AB /* Gg.cpp */; };
 		7D750E3B13FBBB0C0052EA25 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7D750E3A13FBBB0C0052EA25 /* main.cpp */; };
-		7D750E7313FBBB890052EA25 /* simple.frag in Resources */ = {isa = PBXBuildFile; fileRef = 7D750E7113FBBB7F0052EA25 /* simple.frag */; };
-		7D750E7413FBBB890052EA25 /* simple.vert in Resources */ = {isa = PBXBuildFile; fileRef = 7D750E7213FBBB7F0052EA25 /* simple.vert */; };
+		7D750E7313FBBB890052EA25 /* GgDropsShader.frag in Resources */ = {isa = PBXBuildFile; fileRef = 7D750E7113FBBB7F0052EA25 /* GgDropsShader.frag */; };
+		7D750E7413FBBB890052EA25 /* GgDropsShader.vert in Resources */ = {isa = PBXBuildFile; fileRef = 7D750E7213FBBB7F0052EA25 /* GgDropsShader.vert */; };
 		7D7AF85F1222C8CC003A0434 /* opengl.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7D7AF85E1222C8CC003A0434 /* opengl.icns */; };
 /* End PBXBuildFile section */
 
@@ -20,8 +20,8 @@
 		7D31EA5D146FBC240028A1AB /* Gg.h */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.c.h; path = Gg.h; sourceTree = "<group>"; };
 		7D31EA5E146FBC2B0028A1AB /* Gg.cpp */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.cpp.cpp; path = Gg.cpp; sourceTree = "<group>"; };
 		7D750E3A13FBBB0C0052EA25 /* main.cpp */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
-		7D750E7113FBBB7F0052EA25 /* simple.frag */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.glsl; path = simple.frag; sourceTree = "<group>"; };
-		7D750E7213FBBB7F0052EA25 /* simple.vert */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.glsl; path = simple.vert; sourceTree = "<group>"; };
+		7D750E7113FBBB7F0052EA25 /* GgDropsShader.frag */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.glsl; path = GgDropsShader.frag; sourceTree = "<group>"; };
+		7D750E7213FBBB7F0052EA25 /* GgDropsShader.vert */ = {isa = PBXFileReference; fileEncoding = 8; lastKnownFileType = sourcecode.glsl; path = GgDropsShader.vert; sourceTree = "<group>"; };
 		7D7AF85E1222C8CC003A0434 /* opengl.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = opengl.icns; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -42,8 +42,8 @@
 				7D750E3A13FBBB0C0052EA25 /* main.cpp */,
 				7D31EA5D146FBC240028A1AB /* Gg.h */,
 				7D31EA5E146FBC2B0028A1AB /* Gg.cpp */,
-				7D750E7113FBBB7F0052EA25 /* simple.frag */,
-				7D750E7213FBBB7F0052EA25 /* simple.vert */,
+				7D750E7113FBBB7F0052EA25 /* GgDropsShader.frag */,
+				7D750E7213FBBB7F0052EA25 /* GgDropsShader.vert */,
 				7D1E90EF1123E36C005E6C75 /* Products */,
 				7D1E90F11123E36C005E6C75 /* Info.plist */,
 				7D7AF85E1222C8CC003A0434 /* opengl.icns */,
@@ -108,8 +108,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7D750E7313FBBB890052EA25 /* simple.frag in Resources */,
-				7D750E7413FBBB890052EA25 /* simple.vert in Resources */,
+				7D750E7313FBBB890052EA25 /* GgDropsShader.frag in Resources */,
+				7D750E7413FBBB890052EA25 /* GgDropsShader.vert in Resources */,
 				7D7AF85F1222C8CC003A0434 /* opengl.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
