@@ -230,6 +230,15 @@ public:
     gravityLocation = glGetUniformLocation(shader->name(), "gravity");
   }
   
+  // シェーダプログラムを使用する
+  void use(GgMatrix &matrix, GLfloat gravity) const
+  {
+    GgShader::use();
+    //glUseProgram(shader->name());
+    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, matrix.get());
+    glUniform1f(gravityLocation, gravity);
+  }
+  
   // attribute 変数 pos の場所を得る
   GLint getPositionLocation(void) const
   {
@@ -240,14 +249,6 @@ public:
   GLint getVelocityLocation(void) const
   {
     return velocityLocation;
-  }
-  
-  // シェーダプログラムの選択
-  void use(GgMatrix &matrix, GLfloat gravity) const
-  {
-    glUseProgram(shader->name());
-    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, matrix.get());
-    glUniform1f(gravityLocation, gravity);
   }
 };
 
