@@ -282,10 +282,10 @@ static void init(void)
   // 点データ用のシェーダ
   dropsShader = new GgDropsShader();
   
-  // attribute 変数 position の場所の取得
+  // attribute 変数 position の場所を取得して 0 番のバッファオブジェクトに割り当てる
   drops->ploc(0, dropsShader->getPositionLocation());
   
-  // attribute 変数 velocity の場所の取得
+  // attribute 変数 velocity の場所を取得して 1 番のバッファオブジェクトに割り当てる
   drops->ploc(1, dropsShader->getVelocityLocation());
   
   // 視野変換行列の設定
