@@ -167,9 +167,6 @@ static GgDrops *drops = 0;
 class GgDropsShader
   : public GgShader
 {
-  // プログラム名
-  GgShader *shader;
-  
   // attribute 変数の場所
   GLint positionLocation;
   GLint velocityLocation;
@@ -181,10 +178,7 @@ class GgDropsShader
 public:
   
   // デストラクタ
-  ~GgDropsShader(void)
-  {
-    delete shader;
-  }
+  ~GgDropsShader(void) {}
   
   // コンストラクタ
   GgDropsShader(void)
@@ -193,18 +187,18 @@ public:
     const static char *varyings[] = { "pos", "vel" };
     
     // シェーダーのソースファイルの読み込み
-    shader = new GgShader("GgDropsShader.vert", "GgDropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
-    positionLocation = glGetAttribLocation(shader->name(), "position");
-    velocityLocation = glGetAttribLocation(shader->name(), "velocity");
-    transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
-    gravityLocation = glGetUniformLocation(shader->name(), "gravity");
+    load("GgDropsShader.vert", "GgDropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
+    positionLocation = glGetAttribLocation(name(), "position");
+    velocityLocation = glGetAttribLocation(name(), "velocity");
+    transformMatrixLocation = glGetUniformLocation(name(), "transformMatrix");
+    gravityLocation = glGetUniformLocation(name(), "gravity");
   }
   
   // シェーダプログラムを使用する
-  void use(GgMatrix &matrix, GLfloat gravity) const
+  void use(GgMatrix &projection, GgMatrix &modelview, GLfloat gravity) const
   {
-    glUseProgram(shader->name());
-    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, matrix.get());
+    glUseProgram(name());
+    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, (projection * modelview).get());
     glUniform1f(gravityLocation, gravity);
   }
   
@@ -278,10 +272,9 @@ static void display(void)
 
   // シェーダプログラムの適用
   GgMatrix modelviewMatrix = viewMatrix * trackball->get();
-  GgMatrix transformMatrix = projectionMatrix * modelviewMatrix;
-  dropsShader->use(transformMatrix, GRAVITY);
-  
+
   // 点群の描画
+  dropsShader->use(projectionMatrix, modelviewMatrix, GRAVITY);
   drops->draw(dropsShader->getPositionLocation(), dropsShader->getVelocityLocation());
 
   // シェーダプログラムの指定の解除
