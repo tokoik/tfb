@@ -199,11 +199,11 @@
 			Name="シェーダー ファイル"
 			>
 			<File
-				RelativePath=".\simple.frag"
+				RelativePath=".\GgDropsShader.frag"
 				>
 			</File>
 			<File
-				RelativePath=".\simple.vert"
+				RelativePath=".\GgDropsShader.vert"
 				>
 			</File>
 		</Filter>

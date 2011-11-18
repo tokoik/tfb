@@ -859,16 +859,43 @@ namespace gg
       const char *geom = 0, GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
       int nvarying = 0, const char **varyings = 0);
 
-    // シェーダプログラムを使用する
-    void use(void) const
-    {
-      glUseProgram(program);
-    }
-    
     // プログラム名を取得する
     GLuint name(void) const
     {
       return program;
+    }
+  };
+
+  /*
+  ** 属性情報
+  **
+  **    座標変換・光源・材質などの属性情報の基底クラス
+  */
+  class GgAttribute
+    : public Gg
+  {
+  public:
+
+    // デストラクタ
+    virtual ~GgAttribute(void) {}
+
+    // コンストラクタ
+    GgAttribute(void) {}
+
+    // 四つの GLfloat の値の設定
+    void set(GLfloat *p, GLfloat p0, GLfloat p1, GLfloat p2, GLfloat p3) const
+    {
+      p[0] = p0;
+      p[1] = p1;
+      p[2] = p2;
+      p[3] = p3;
+    }
+    void set(GLfloat *p, const GLfloat *q) const
+    {
+      p[0] = q[0];
+      p[1] = q[1];
+      p[2] = q[2];
+      p[3] = q[3];
     }
   };
 
