@@ -989,34 +989,12 @@ namespace gg
   };
 
   /*
-  ** 形状データ
-  **
-  **    形状データの基底クラス
-  */
-  class GgShape
-    : public Gg
-  {
-  protected:
-
-    // コンストラクタ
-    GgShape(void) {}
-    
-  public:
-
-    // デストラクタ
-    virtual ~GgShape(void) {}
-    
-    // この形状を描画する手続きをオーバーライドする
-    virtual void draw(GLenum mode = GL_POINTS) = 0;
-  };
-
-  /*
   ** 点群
   **
   **    頂点バッファオブジェクトを使用する形状データのための基底クラス
   */
   class GgPoints
-    : public GgShape
+    : public Gg
   {
     // 頂点バッファオブジェクト
     GgBuffer<GLfloat[3]> position;
@@ -1061,7 +1039,7 @@ namespace gg
 
     // コピーコンストラクタ
     GgPoints(const GgPoints &o)
-      : GgShape(o)
+      : Gg(o)
     {
       position = o.position;
       location = o.location;
@@ -1072,7 +1050,7 @@ namespace gg
     {
       if (this != &o)
       {
-        GgShape::operator=(o);
+        Gg::operator=(o);
         position = o.position;
         location = o.location;
       }

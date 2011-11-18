@@ -26,33 +26,10 @@ static GgTrackball *trackball = 0;
 **    頂点バッファオブジェクトを使用する形状データのための基底クラス
 */
 class GgDrops
-  : public GgShape
+  : public Gg
 {
   // 頂点バッファオブジェクト
   GgBuffer<GLfloat[3]> vertex[4];
-
-  // 頂点属性の場所
-  GLint location[4];
-
-protected:
-
-  // バッファオブジェクト名を得る
-  GLuint pbuf(int i) const
-  {
-    return vertex[i].name();
-  }
-
-  // データの数を得る
-  unsigned int pnum(int i) const
-  {
-    return vertex[i].num();
-  }
-
-  // 頂点属性の場所を得る
-  GLint ploc(int i) const
-  {
-    return location[i];
-  }
 
 public:
 
@@ -65,6 +42,7 @@ public:
   {
     // 持続時間
     static const float tmax = sqrt(-4.0f / gravity);
+    
     // 発生時刻
     float *btime = new float[points];
     for (int i = 0; i < points; ++i) btime[i] = tmax * (float)rand() / (float)RAND_MAX;
@@ -113,12 +91,11 @@ public:
 
   // コピーコンストラクタ
   GgDrops(const GgDrops &o)
-    : GgShape(o)
+    : Gg(o)
   {
     for (int i = 0; i < 4; ++i)
     {
       vertex[i] = o.vertex[i];
-      location[i] = o.location[i];
     }
   }
 
@@ -127,44 +104,37 @@ public:
   {
     if (this != &o)
     {
-      GgShape::operator=(o);
+      Gg::operator=(o);
       for (int i = 0; i < 4; ++i)
       {
         vertex[i] = o.vertex[i];
-        location[i] = o.location[i];
       }
     }
 
     return *this;
   }
 
-  // 頂点属性の場所を設定する
-  void ploc(int i, GLint l)
-  {
-    location[i] = l;
-  }
-
   // 点群を描画する手続き
-  virtual void draw(GLenum mode = GL_POINTS)
+  virtual void draw(GLint positionLocation, GLint velocityLocation, GLenum mode = GL_POINTS)
   {
     // 偶数・奇数フレーム
     static int frame = 0;
     
     // 一つ目の頂点バッファオブジェクトを attribute 変数 pos の頂点属性に設定する
-    glBindBuffer(GL_ARRAY_BUFFER, pbuf(0 + frame));
-    glEnableVertexAttribArray(ploc(0));
-    glVertexAttribPointer(ploc(0), 3, GL_FLOAT, GL_FALSE, 0, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, vertex[0 + frame].name());
+    glEnableVertexAttribArray(positionLocation);
+    glVertexAttribPointer(positionLocation, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
     // 二つ目の頂点バッファオブジェクトを attribute 変数 vel の頂点属性に設定する
-    glBindBuffer(GL_ARRAY_BUFFER, pbuf(1 + frame));
-    glEnableVertexAttribArray(ploc(1));
-    glVertexAttribPointer(ploc(1), 3, GL_FLOAT, GL_FALSE, 0, 0);
+    glBindBuffer(GL_ARRAY_BUFFER, vertex[1 + frame].name());
+    glEnableVertexAttribArray(velocityLocation);
+    glVertexAttribPointer(velocityLocation, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
     // 三つ目の頂点バッファオブジェクトを pos のターゲットとして指定
-    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 0, pbuf(2 - frame));
+    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 0, vertex[2 - frame].name());
 
     // 四つ目の頂点バッファオブジェクトをターゲットとして指定
-    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, pbuf(3 - frame));
+    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, vertex[3 - frame].name());
 
     // Transform Feedback 開始
     //GLuint query, primitives_written = 0;
@@ -172,7 +142,7 @@ public:
     glBeginTransformFeedback(GL_POINTS);
 
     // 図形の描画
-    glDrawArrays(mode, 0, pnum(0));
+    glDrawArrays(mode, 0, vertex[0].num());
 
     // Transform Feedback 終了
     glEndTransformFeedback();
@@ -181,8 +151,8 @@ public:
     //printf("%d, %d\n", frame, primitives_written);
 
     // attribute 変数の頂点属性の設定を解除
-    glDisableVertexAttribArray(ploc(0));
-    glDisableVertexAttribArray(ploc(1));
+    glDisableVertexAttribArray(positionLocation);
+    glDisableVertexAttribArray(velocityLocation);
 
     // 偶数・奇数フレームの入れ替え
     frame = 2 - frame;
@@ -282,12 +252,6 @@ static void init(void)
   // 点データ用のシェーダ
   dropsShader = new GgDropsShader();
   
-  // attribute 変数 position の場所を取得して 0 番のバッファオブジェクトに割り当てる
-  drops->ploc(0, dropsShader->getPositionLocation());
-  
-  // attribute 変数 velocity の場所を取得して 1 番のバッファオブジェクトに割り当てる
-  drops->ploc(1, dropsShader->getVelocityLocation());
-  
   // 視野変換行列の設定
   viewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
   
@@ -318,7 +282,7 @@ static void display(void)
   dropsShader->use(transformMatrix, GRAVITY);
   
   // 点群の描画
-  drops->draw();
+  drops->draw(dropsShader->getPositionLocation(), dropsShader->getVelocityLocation());
 
   // シェーダプログラムの指定の解除
   glUseProgram(0);
