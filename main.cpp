@@ -167,9 +167,6 @@ static GgDrops *drops = 0;
 class GgDropsShader
   : public GgShader
 {
-  // プログラム名
-  GgShader *shader;
-  
   // attribute 変数の場所
   GLint positionLocation;
   GLint velocityLocation;
@@ -181,10 +178,7 @@ class GgDropsShader
 public:
   
   // デストラクタ
-  ~GgDropsShader(void)
-  {
-    delete shader;
-  }
+  ~GgDropsShader(void) {}
   
   // コンストラクタ
   GgDropsShader(void)
@@ -193,18 +187,18 @@ public:
     const static char *varyings[] = { "pos", "vel" };
     
     // シェーダーのソースファイルの読み込み
-    shader = new GgShader("GgDropsShader.vert", "GgDropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
-    positionLocation = glGetAttribLocation(shader->name(), "position");
-    velocityLocation = glGetAttribLocation(shader->name(), "velocity");
-    transformMatrixLocation = glGetUniformLocation(shader->name(), "transformMatrix");
-    gravityLocation = glGetUniformLocation(shader->name(), "gravity");
+    load("GgDropsShader.vert", "GgDropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
+    positionLocation = glGetAttribLocation(name(), "position");
+    velocityLocation = glGetAttribLocation(name(), "velocity");
+    transformMatrixLocation = glGetUniformLocation(name(), "transformMatrix");
+    gravityLocation = glGetUniformLocation(name(), "gravity");
   }
   
   // シェーダプログラムを使用する
-  void use(GgMatrix &matrix, GLfloat gravity) const
+  void use(GgMatrix &projection, GgMatrix &modelview, GLfloat gravity) const
   {
-    glUseProgram(shader->name());
-    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, matrix.get());
+    glUseProgram(name());
+    glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, (projection * modelview).get());
     glUniform1f(gravityLocation, gravity);
   }
   
@@ -231,7 +225,7 @@ static void leave(void)
   // 点データの削除
   delete drops;
   
-  // シェーダの削除
+  // 点データ用のシェーダの削除
   delete dropsShader;
   
   // トラックボールの削除
@@ -246,17 +240,17 @@ static void init(void)
   // ゲームグラフィックス特論の都合にもとづく初期化
   ggInit();
   
-  // 点データ
-  drops = new GgDrops(POINTS, GRAVITY);
-  
-  // 点データ用のシェーダ
-  dropsShader = new GgDropsShader();
-  
   // 視野変換行列の設定
   viewMatrix.loadLookat(0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
   
   // トラックボール処理
   trackball = new GgTrackball;
+  
+  // 点データ
+  drops = new GgDrops(POINTS, GRAVITY);
+  
+  // 点データ用のシェーダ
+  dropsShader = new GgDropsShader();
   
   // 背景色の設定
   glClearColor(0.0f, 0.1f, 0.3f, 1.0f);
@@ -275,15 +269,14 @@ static void display(void)
 {
   // 画面クリア
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+  
   // シェーダプログラムの適用
   GgMatrix modelviewMatrix = viewMatrix * trackball->get();
-  GgMatrix transformMatrix = projectionMatrix * modelviewMatrix;
-  dropsShader->use(transformMatrix, GRAVITY);
   
   // 点群の描画
+  dropsShader->use(projectionMatrix, modelviewMatrix, GRAVITY);
   drops->draw(dropsShader->getPositionLocation(), dropsShader->getVelocityLocation());
-
+  
   // シェーダプログラムの指定の解除
   glUseProgram(0);
   
@@ -298,10 +291,10 @@ static void resize(int w, int h)
 {
   // ビューポートはウィンドウ全体
   glViewport(0, 0, w, h);
-
+  
   // 透視投影変換行列
   projectionMatrix.loadPerspective(GG_DEG_TO_RAD(30.0f), (GLfloat)w / (GLfloat)h, 3.0f, 7.0f);
-
+  
   // トラックボールする範囲
   trackball->region(w, h);
 }
