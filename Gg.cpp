@@ -839,7 +839,7 @@ void gg::GgTexture::load(const char *filename, int width, int height, GLenum for
   {
     // ファイルの末尾に移動し現在位置（＝ファイルサイズ）を得る
     file.seekg(0L, std::ios::end);
-    GLsizei size = file.tellg();
+    GLsizei size = static_cast<GLsizei>(file.tellg());
 
     // テクスチャサイズ分のメモリを確保する
     GLsizei maxsize = width * height * ((format == GL_RGB) ? 3 : 4);
@@ -897,7 +897,7 @@ void gg::GgNormalTexture::load(const char *filename, int width, int height, floa
   {
     // ファイルの末尾に移動し現在位置（＝ファイルサイズ）を得る
     file.seekg(0L, std::ios::end);
-    GLsizei size = file.tellg();
+    GLsizei size = static_cast<GLsizei>(file.tellg());
 
     // メモリを確保する
     GLsizei maxsize = width * height;
@@ -971,7 +971,7 @@ bool gg::GgShader::readShaderSource(GLuint shader, const char *filename)
   {
     // ファイルの末尾に移動し現在位置（＝ファイルサイズ）を得る
     file.seekg(0L, std::ios::end);
-    GLsizei length = file.tellg();
+    GLsizei length = static_cast<GLsizei>(file.tellg());
 
     // ファイルサイズのメモリを確保
     char *buffer = new GLchar[length];

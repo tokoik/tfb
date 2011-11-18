@@ -233,8 +233,7 @@ public:
   // シェーダプログラムを使用する
   void use(GgMatrix &matrix, GLfloat gravity) const
   {
-    GgShader::use();
-    //glUseProgram(shader->name());
+    glUseProgram(shader->name());
     glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, matrix.get());
     glUniform1f(gravityLocation, gravity);
   }
