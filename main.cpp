@@ -1,4 +1,3 @@
-#include <cstdio>
 #include <cstdlib>
 
 // •â•ƒ‰ƒCƒuƒ‰ƒŠ

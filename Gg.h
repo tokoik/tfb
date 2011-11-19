@@ -977,9 +977,6 @@ namespace gg
   {
     // 頂点バッファオブジェクト
     GgBuffer<GLfloat[3]> position;
-
-    // 頂点属性の場所
-    GLint location;
     
   protected:
 
@@ -993,12 +990,6 @@ namespace gg
     unsigned int pnum(void) const
     {
       return position.num();
-    }
-
-    // 頂点属性の場所を得る
-    GLint ploc(void) const
-    {
-      return location;
     }
 
   public:
@@ -1020,7 +1011,6 @@ namespace gg
     GgPoints(const GgPoints &o)
     {
       position = o.position;
-      location = o.location;
     }
 
     // 代入演算子
@@ -1029,7 +1019,6 @@ namespace gg
       if (this != &o)
       {
         position = o.position;
-        location = o.location;
       }
 
       return *this;
@@ -1042,14 +1031,8 @@ namespace gg
       position.load(GL_ARRAY_BUFFER, n, pos);
     }
 
-    // 頂点属性の場所を設定する
-    void ploc(GLint l)
-    {
-      location = l;
-    }
-
     // 点群を描画する手続き
-    virtual void draw(GLenum mode = GL_POINTS);
+    virtual void draw(GLint pvLoc, GLenum mode = GL_POINTS);
   };
   
   /*
@@ -1078,12 +1061,6 @@ namespace gg
     unsigned int nnum(void) const
     {
       return normal.num();
-    }
-
-    // 頂点属性の場所を得る
-    GLint nloc(void) const
-    {
-      return location;
     }
 
   public:
@@ -1129,14 +1106,8 @@ namespace gg
       normal.load(GL_ARRAY_BUFFER, n, norm);
     }
 
-    // 頂点属性の場所を設定する
-    void nloc(GLint l)
-    {
-      location = l;
-    }
-
     // 三角形群を描画する手続き
-    virtual void draw(GLenum mode = GL_TRIANGLES);
+    virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLES);
   };
 
   /*
@@ -1178,9 +1149,9 @@ namespace gg
     void resize(GLfloat w, GLfloat h);
 
     // 三角形群を描画する手続き
-    virtual void draw(GLenum mode = GL_TRIANGLE_FAN)
+    virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLE_FAN)
     {
-      GgTriangles::draw(mode);
+      GgTriangles::draw(pvLoc, nvLoc, mode);
     }
   };
 
@@ -1223,9 +1194,9 @@ namespace gg
     void resize(GLfloat w, GLfloat h, int slices = 16);
 
     // 三角形群を描画する手続き
-    virtual void draw(GLenum mode = GL_TRIANGLE_FAN)
+    virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLE_FAN)
     {
-      GgTriangles::draw(mode);
+      GgTriangles::draw(pvLoc, nvLoc, mode);
     }
   };
 
@@ -1300,7 +1271,7 @@ namespace gg
     }
 
     // 三角形メッシュを描画する手続き
-    virtual void draw(GLenum mode = GL_TRIANGLES);
+    virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLES);
   };
 
   /*
