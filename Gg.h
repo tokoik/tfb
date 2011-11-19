@@ -122,24 +122,9 @@ namespace gg
   extern void ggFBOError(const char *msg = 0);
 
   /*
-  ** 基底クラス
-  */
-  class Gg
-  {
-  protected:
-
-    // デストラクタ
-    ~Gg(void) {}
-
-    // コンストラクタ
-    Gg(void) {}
-  };
-
-  /*
   ** 変換行列
   */
   class GgMatrix
-    : public Gg
   {
     // 変換行列の要素
     GLfloat array[16];
@@ -390,7 +375,6 @@ namespace gg
   ** 四元数
   */
   class GgQuaternion
-    : public Gg
   {
     // 四元数の要素
     GLfloat array[4];
@@ -682,7 +666,6 @@ namespace gg
   **    拡散反射色テクスチャを読み込んでテクスチャオブジェクトを作成する
   */
   class GgTexture
-    : public Gg
   {
     // テクスチャ名
     GLuint texture;
@@ -793,7 +776,6 @@ namespace gg
   **    シェーダの基底クラス
   */
   class GgShader
-    : public Gg
   {
     // プログラム名
     GLuint program;
@@ -872,7 +854,6 @@ namespace gg
   **    座標変換・光源・材質などの属性情報の基底クラス
   */
   class GgAttribute
-    : public Gg
   {
   public:
 
@@ -905,7 +886,6 @@ namespace gg
   **    頂点／インデックスバッファオブジェクトの基底クラス
   */
   template <typename T> class GgBuffer
-    : public Gg
   {
     // バッファオブジェクト
     GLuint object;
@@ -994,7 +974,6 @@ namespace gg
   **    頂点バッファオブジェクトを使用する形状データのための基底クラス
   */
   class GgPoints
-    : public Gg
   {
     // 頂点バッファオブジェクト
     GgBuffer<GLfloat[3]> position;
@@ -1039,7 +1018,6 @@ namespace gg
 
     // コピーコンストラクタ
     GgPoints(const GgPoints &o)
-      : Gg(o)
     {
       position = o.position;
       location = o.location;
@@ -1050,7 +1028,6 @@ namespace gg
     {
       if (this != &o)
       {
-        Gg::operator=(o);
         position = o.position;
         location = o.location;
       }
@@ -1415,7 +1392,6 @@ namespace gg
   ** 簡易トラックボール処理
   */
   class GgTrackball
-    : public Gg
   {
     int cx, cy;       // ドラッグ開始位置
     bool drag;        // ドラッグ中か否か

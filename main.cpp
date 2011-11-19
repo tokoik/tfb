@@ -26,7 +26,6 @@ static GgTrackball *trackball = 0;
 **    頂点バッファオブジェクトを使用する形状データのための基底クラス
 */
 class GgDrops
-  : public Gg
 {
   // 頂点バッファオブジェクト
   GgBuffer<GLfloat[3]> vertex[4];
@@ -91,7 +90,6 @@ public:
 
   // コピーコンストラクタ
   GgDrops(const GgDrops &o)
-    : Gg(o)
   {
     for (int i = 0; i < 4; ++i)
     {
@@ -104,7 +102,6 @@ public:
   {
     if (this != &o)
     {
-      Gg::operator=(o);
       for (int i = 0; i < 4; ++i)
       {
         vertex[i] = o.vertex[i];
