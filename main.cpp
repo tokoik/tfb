@@ -266,7 +266,7 @@ static void display(void)
   // 画面クリア
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   
-  // シェーダプログラムの適用
+  // モデルビュー変換行列
   GgMatrix modelviewMatrix = viewMatrix * trackball->get();
   
   // 点群の描画
