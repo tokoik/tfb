@@ -263,11 +263,11 @@ static void init(void)
 */
 static void display(void)
 {
-  // 画面クリア
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  
   // モデルビュー変換行列
   GgMatrix modelviewMatrix = viewMatrix * trackball->get();
+  
+  // 画面クリア
+  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
   
   // 点群の描画
   dropsShader->use(projectionMatrix, modelviewMatrix, GRAVITY);
