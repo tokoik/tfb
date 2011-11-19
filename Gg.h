@@ -1268,7 +1268,7 @@ namespace gg
     GgMesh(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
       : GgTriangles(n, pos, norm)
     {
-      index.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
+      index.load(GL_ELEMENT_ARRAY_BUFFER, f, face);
     }
 
     // コピーコンストラクタ
@@ -1296,7 +1296,7 @@ namespace gg
     void load(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
     {
       GgTriangles::load(n, pos, norm);
-      index.load(GL_ELEMENT_ARRAY_BUFFER, sizeof (GLuint[3]) * f, face);
+      index.load(GL_ELEMENT_ARRAY_BUFFER, f, face);
     }
 
     // 三角形メッシュを描画する手続き
