@@ -24,7 +24,7 @@ static GgTrackball *trackball = 0;
 **
 **    頂点バッファオブジェクトを使用する形状データのための基底クラス
 */
-class GgDrops
+class Drops
 {
   // 頂点バッファオブジェクト
   GgBuffer<GLfloat[3]> vertex[4];
@@ -32,11 +32,11 @@ class GgDrops
 public:
 
   // デストラクタ
-  virtual ~GgDrops(void) {}
+  virtual ~Drops(void) {}
 
   // コンストラクタ
   //    points: 頂点数, gravity: 重力
-  GgDrops(int points = 10000, float gravity = -0.0001f)
+  Drops(int points = 10000, float gravity = -0.0001f)
   {
     // 持続時間
     static const float tmax = sqrt(-4.0f / gravity);
@@ -88,7 +88,7 @@ public:
   }
 
   // コピーコンストラクタ
-  GgDrops(const GgDrops &o)
+  Drops(const Drops &o)
   {
     for (int i = 0; i < 4; ++i)
     {
@@ -97,7 +97,7 @@ public:
   }
 
   // 代入演算子
-  GgDrops &operator=(const GgDrops &o)
+  Drops &operator=(const Drops &o)
   {
     if (this != &o)
     {
@@ -155,12 +155,12 @@ public:
   }
 };
 
-static GgDrops *drops = 0;
+static Drops *drops = 0;
 
 /*
 ** 落下する点群のシェーダ
 */
-class GgDropsShader
+class DropsShader
   : public GgShader
 {
   // attribute 変数の場所
@@ -174,16 +174,16 @@ class GgDropsShader
 public:
   
   // デストラクタ
-  ~GgDropsShader(void) {}
+  ~DropsShader(void) {}
   
   // コンストラクタ
-  GgDropsShader(void)
+  DropsShader(void)
   {
     // Transform Feedback する varying 変数
     const static char *varyings[] = { "pos", "vel" };
     
     // シェーダーのソースファイルの読み込み
-    load("GgDropsShader.vert", "GgDropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
+    load("DropsShader.vert", "DropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
     positionLocation = glGetAttribLocation(name(), "position");
     velocityLocation = glGetAttribLocation(name(), "velocity");
     transformMatrixLocation = glGetUniformLocation(name(), "transformMatrix");
@@ -211,7 +211,7 @@ public:
   }
 };
 
-static GgDropsShader *dropsShader = 0;
+static DropsShader *dropsShader = 0;
 
 /*
 ** 後始末
@@ -243,10 +243,10 @@ static void init(void)
   trackball = new GgTrackball;
   
   // 点データ
-  drops = new GgDrops(POINTS, GRAVITY);
+  drops = new Drops(POINTS, GRAVITY);
   
   // 点データ用のシェーダ
-  dropsShader = new GgDropsShader();
+  dropsShader = new DropsShader();
   
   // 背景色の設定
   glClearColor(0.0f, 0.1f, 0.3f, 1.0f);
