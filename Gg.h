@@ -697,9 +697,7 @@ namespace gg
 
     // コピーコンストラクタ
     GgTexture(const GgTexture &o)
-    {
-      texture = o.texture;
-    }
+      : texture(o.texture) {}
 
     // 代入演算子
     GgTexture &operator=(const GgTexture &o)
@@ -799,9 +797,7 @@ namespace gg
 
     // コンストラクタ
     GgShader(void)
-    {
-      program = glCreateProgram();
-    }
+      : program(glCreateProgram()) {}
 
     // コンストラクタ
     GgShader(
@@ -820,9 +816,7 @@ namespace gg
 
     // コピーコンストラクタ
     GgShader(const GgShader &o)
-    {
-      program = o.program;
-    }
+      : program(o.program) {}
 
     // 代入演算子
     GgShader &operator=(const GgShader &o)
@@ -906,9 +900,9 @@ namespace gg
 
     // コンストラクタ
     GgBuffer<T>(void)
+      : size(0), number(0)
     {
       glGenBuffers(1, &object);
-      size = number = 0;
     }
 
     // コンストラクタ
@@ -1009,9 +1003,7 @@ namespace gg
 
     // コピーコンストラクタ
     GgPoints(const GgPoints &o)
-    {
-      position = o.position;
-    }
+      : position(o.position) {}
 
     // 代入演算子
     GgPoints &operator=(const GgPoints &o)
@@ -1081,10 +1073,7 @@ namespace gg
 
     // コピーコンストラクタ
     GgTriangles(const GgTriangles &o)
-      : GgPoints(o)
-    {
-      normal = o.normal;
-    }
+      : GgPoints(o), normal(o.normal) {}
 
     // 代入演算子
     GgTriangles &operator=(const GgTriangles &o)
@@ -1244,10 +1233,7 @@ namespace gg
 
     // コピーコンストラクタ
     GgMesh(const GgMesh &o)
-      : GgTriangles(o)
-    {
-      index = o.index;
-    }
+      : GgTriangles(o), index(o.index) {}
 
     // 代入演算子
     GgMesh &operator=(const GgMesh &o)
