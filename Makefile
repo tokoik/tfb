@@ -10,4 +10,4 @@ main.o: Gg.h
 Gg.o: Gg.h
 
 clean:
-	-rm -f $(TARGETS) *.o *~
+	-rm -f $(TARGET) *.o *~
