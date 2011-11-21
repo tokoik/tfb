@@ -1125,7 +1125,7 @@ void gg::GgPoints::draw(GLint pvLoc, GLenum mode)
 {
   glBindBuffer(GL_ARRAY_BUFFER, pbuf());
   glEnableVertexAttribArray(pvLoc);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+  glVertexAttribPointer(pvLoc, 3, GL_FLOAT, GL_FALSE, 0, 0);
   glDrawArrays(mode, 0, pnum());
   glDisableVertexAttribArray(pvLoc);
 }
