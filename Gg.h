@@ -715,8 +715,14 @@ namespace gg
     //    filename: ファイル名, width, height: 幅と高さ (2^n), format: GL_RGB か GL_RGBA
     void load(const char *filename, int width, int height, GLenum format = GL_RGB) const;
 
-    // テクスチャオブジェクトを参照する
-    GLuint name(void) const
+    // テクスチャオブジェクトを使用する
+    void bind(void) const
+    {
+      glBindTexture(GL_TEXTURE_2D, texture);
+    }
+    
+    // テクスチャオブジェクト名を取得する
+    GLuint tex(void) const
     {
       return texture;
     }
@@ -779,13 +785,13 @@ namespace gg
     GLuint program;
 
     // シェーダのソースプログラムを読み込む
-    bool readShaderSource(GLuint shader, const char *filename);
+    bool readShaderSource(GLuint shader, const char *filename) const;
 
     // シェーダのソースプログラムのコンパイル情報を表示する
-    void printShaderInfoLog(GLuint shader);
+    void printShaderInfoLog(GLuint shader) const;
 
     // シェーダのオブジェクトプログラムのリンク情報を表示する
-    void printProgramInfoLog(GLuint program);
+    void printProgramInfoLog(GLuint program) const;
 
   public:
 
@@ -833,10 +839,16 @@ namespace gg
     // シェーダのソースプログラムを読み込んでコンパイル・リンクしてプログラムオブジェクトを作成する
     bool load(const char *vert, const char *frag,
       const char *geom = 0, GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
-      int nvarying = 0, const char **varyings = 0);
+      int nvarying = 0, const char **varyings = 0) const;
 
-    // プログラム名を取得する
-    GLuint name(void) const
+    // プログラムオブジェクトを使用する
+    void use(void) const
+    {
+      glUseProgram(program);
+    }
+    
+    // プログラムオブジェクト名を取得する
+    GLuint getProgram(void) const
     {
       return program;
     }
@@ -850,10 +862,7 @@ namespace gg
   template <typename T> class GgBuffer
   {
     // バッファオブジェクト
-    GLuint object;
-
-    // バッファオブジェクトのサイズ
-    GLsizeiptr size;
+    GLuint buffer;
 
     // データ数
     unsigned int number;
@@ -863,28 +872,27 @@ namespace gg
     // デストラクタ
     virtual ~GgBuffer<T>(void)
     {
-      glDeleteBuffers(1, &object);
+      glDeleteBuffers(1, &buffer);
     }
 
     // コンストラクタ
     GgBuffer<T>(void)
-      : size(0), number(0)
+      : number(0)
     {
-      glGenBuffers(1, &object);
+      glGenBuffers(1, &buffer);
     }
 
     // コンストラクタ
     GgBuffer<T>(GLenum target, unsigned int n, const T *data, GLenum usage = GL_STATIC_DRAW)
     {
-      glGenBuffers(1, &object);
-      load(target, size, data, usage);
+      glGenBuffers(1, &buffer);
+      load(target, n, data, usage);
     }
 
     // コピーコンストラクタ
     GgBuffer<T>(const GgBuffer<T> &o)
     {
-      object = o.object;
-      size = o.size;
+      buffer = o.buffer;
       number = o.number;
     }
 
@@ -893,9 +901,8 @@ namespace gg
     {
       if (this != &o)
       {
-        glDeleteBuffers(1, &object);
-        object = o.object;
-        size = o.size;
+        glDeleteBuffers(1, &buffer);
+        buffer = o.buffer;
         number = o.number;
       }
 
@@ -906,21 +913,14 @@ namespace gg
     void load(GLenum target, unsigned int n, const T *data, GLenum usage = GL_STATIC_DRAW)
     {
       number = n;
-      size = sizeof (T) * n;
-      glBindBuffer(target, object);
-      glBufferData(target, size, data, usage);
+      glBindBuffer(target, buffer);
+      glBufferData(target, sizeof (T) * n, data, usage);
     }
 
     // バッファオブジェクト名を得る
-    GLuint name(void) const
+    GLuint buf(void) const
     {
-      return object;
-    }
-
-    // バッファオブジェクトのサイズを得る
-    GLsizeiptr s(void) const
-    {
-      return size;
+      return buffer;
     }
 
     // データの数を得る
@@ -945,7 +945,7 @@ namespace gg
     // バッファオブジェクト名を得る
     GLuint pbuf(void) const
     {
-      return position.name();
+      return position.buf();
     }
 
     // データの数を得る
@@ -964,9 +964,9 @@ namespace gg
     
     // コンストラクタ
     //    n: 頂点数, pos: 頂点の位置
-    GgPoints(int n, const GLfloat (*pos)[3])
+    GgPoints(int n, const GLfloat (*pos)[3], GLenum usage = GL_STATIC_DRAW)
     {
-      load(n, pos);
+      load(n, pos, usage);
     }
 
     // コピーコンストラクタ
@@ -986,9 +986,9 @@ namespace gg
     
     // バッファオブジェクトを確保して頂点を格納する
     //    n: 頂点数, pos: 頂点の位置
-    void load(int n, const GLfloat (*pos)[3])
+    void load(int n, const GLfloat (*pos)[3], GLenum usage = GL_STATIC_DRAW)
     {
-      position.load(GL_ARRAY_BUFFER, n, pos);
+      position.load(GL_ARRAY_BUFFER, n, pos, usage);
     }
 
     // 点群を描画する手続き
@@ -1014,7 +1014,7 @@ namespace gg
     // バッファオブジェクト名を得る
     GLuint nbuf(void) const
     {
-      return normal.name();
+      return normal.buf();
     }
 
     // データの数を得る
@@ -1033,10 +1033,10 @@ namespace gg
 
     // コンストラクタ
     //    n: 頂点数, pos: 頂点の位置, norm: 頂点の法線
-    GgTriangles(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3])
-      : GgPoints(n, pos)
+    GgTriangles(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3], GLenum usage = GL_STATIC_DRAW)
+      : GgPoints(n, pos, usage)
     {
-      normal.load(GL_ARRAY_BUFFER, n, norm);
+      normal.load(GL_ARRAY_BUFFER, n, norm, usage);
     }
 
     // コピーコンストラクタ
@@ -1057,10 +1057,10 @@ namespace gg
     
     // バッファオブジェクトを確保して位置と法線を格納する
     //    n: 頂点数, pos: 頂点の位置, norm: 頂点の法線
-    void load(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3])
+    void load(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3], GLenum usage = GL_STATIC_DRAW)
     {
-      GgPoints::load(n, pos);
-      normal.load(GL_ARRAY_BUFFER, n, norm);
+      GgPoints::load(n, pos, usage);
+      normal.load(GL_ARRAY_BUFFER, n, norm, usage);
     }
 
     // 三角形群を描画する手続き
@@ -1173,7 +1173,7 @@ namespace gg
     // バッファオブジェクト名を得る
     GLuint fbuf(void) const
     {
-      return index.name();
+      return index.buf();
     }
 
     // データの数を得る
@@ -1193,8 +1193,9 @@ namespace gg
     // コンストラクタ
     //    n: 頂点数, pos: 頂点の位置, norm:頂点の法線
     //    f: 面数, face: 頂点のインデックスデータ
-    GgMesh(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
-      : GgTriangles(n, pos, norm)
+    GgMesh(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3],
+      const GLuint (*face)[3], GLenum usage = GL_STATIC_DRAW)
+      : GgTriangles(n, pos, norm, usage)
     {
       index.load(GL_ELEMENT_ARRAY_BUFFER, f, face);
     }
@@ -1218,9 +1219,10 @@ namespace gg
     // バッファオブジェクトを確保して位置と法線とインデックスを格納する
     //    n: 頂点数, pos: 頂点の位置, norm:頂点の法線
     //    f: 面数, face: 頂点のインデックスデータ
-    void load(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3], const GLuint (*face)[3])
+    void load(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3],
+      const GLuint (*face)[3], GLenum usage = GL_STATIC_DRAW)
     {
-      GgTriangles::load(n, pos, norm);
+      GgTriangles::load(n, pos, norm, usage);
       index.load(GL_ELEMENT_ARRAY_BUFFER, f, face);
     }
 

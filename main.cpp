@@ -117,20 +117,20 @@ public:
     static int frame = 0;
     
     // 一つ目の頂点バッファオブジェクトを attribute 変数 pos の頂点属性に設定する
-    glBindBuffer(GL_ARRAY_BUFFER, vertex[0 + frame].name());
+    glBindBuffer(GL_ARRAY_BUFFER, vertex[0 + frame].buf());
     glEnableVertexAttribArray(positionLocation);
     glVertexAttribPointer(positionLocation, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
     // 二つ目の頂点バッファオブジェクトを attribute 変数 vel の頂点属性に設定する
-    glBindBuffer(GL_ARRAY_BUFFER, vertex[1 + frame].name());
+    glBindBuffer(GL_ARRAY_BUFFER, vertex[1 + frame].buf());
     glEnableVertexAttribArray(velocityLocation);
     glVertexAttribPointer(velocityLocation, 3, GL_FLOAT, GL_FALSE, 0, 0);
 
     // 三つ目の頂点バッファオブジェクトを pos のターゲットとして指定
-    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 0, vertex[2 - frame].name());
+    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 0, vertex[2 - frame].buf());
 
     // 四つ目の頂点バッファオブジェクトをターゲットとして指定
-    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, vertex[3 - frame].name());
+    glBindBufferBase(GL_TRANSFORM_FEEDBACK_BUFFER, 1, vertex[3 - frame].buf());
 
     // Transform Feedback 開始
     //GLuint query, primitives_written = 0;
@@ -184,16 +184,16 @@ public:
     
     // シェーダーのソースファイルの読み込み
     load("DropsShader.vert", "DropsShader.frag", 0, 0, 0, sizeof varyings / sizeof varyings[0], varyings);
-    positionLocation = glGetAttribLocation(name(), "position");
-    velocityLocation = glGetAttribLocation(name(), "velocity");
-    transformMatrixLocation = glGetUniformLocation(name(), "transformMatrix");
-    gravityLocation = glGetUniformLocation(name(), "gravity");
+    positionLocation = glGetAttribLocation(getProgram(), "position");
+    velocityLocation = glGetAttribLocation(getProgram(), "velocity");
+    transformMatrixLocation = glGetUniformLocation(getProgram(), "transformMatrix");
+    gravityLocation = glGetUniformLocation(getProgram(), "gravity");
   }
   
   // シェーダプログラムを使用する
   void use(GgMatrix &projection, GgMatrix &modelview, GLfloat gravity) const
   {
-    glUseProgram(name());
+    glUseProgram(getProgram());
     glUniformMatrix4fv(transformMatrixLocation, 1, GL_FALSE, (projection * modelview).get());
     glUniform1f(gravityLocation, gravity);
   }

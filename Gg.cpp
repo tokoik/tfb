@@ -861,7 +861,7 @@ void gg::GgTexture::load(const char *filename, int width, int height, GLenum for
   glPixelStorei(GL_UNPACK_ALIGNMENT, (format == GL_RGBA) ? 4 : 1);
 
   // テクスチャを割り当てる
-  glBindTexture(GL_TEXTURE_2D, name());
+  glBindTexture(GL_TEXTURE_2D, tex());
   glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, image);
 
   // バイリニア（ミップマップなし），エッジでクランプ
@@ -938,7 +938,7 @@ void gg::GgNormalTexture::load(const char *filename, int width, int height, floa
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
   // テクスチャを割り当てる
-  glBindTexture(GL_TEXTURE_2D, name());
+  glBindTexture(GL_TEXTURE_2D, tex());
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_FLOAT, nmap);
 
   // バイリニア（ミップマップなし），エッジでクランプ
@@ -955,7 +955,7 @@ void gg::GgNormalTexture::load(const char *filename, int width, int height, floa
 /*
 ** シェーダ：ソースプログラムをメモリに読み込む
 */
-bool gg::GgShader::readShaderSource(GLuint shader, const char *filename)
+bool gg::GgShader::readShaderSource(GLuint shader, const char *filename) const
 {
   bool ret = false; // 終了ステータス（false ならエラー）
 
@@ -1004,7 +1004,7 @@ bool gg::GgShader::readShaderSource(GLuint shader, const char *filename)
 /*
 ** シェーダ：シェーダオブジェクトの情報を表示する
 */
-void gg::GgShader::printShaderInfoLog(GLuint shader)
+void gg::GgShader::printShaderInfoLog(GLuint shader) const
 {
   // シェーダのコンパイル時のログの長さを取得する
   GLsizei bufSize;
@@ -1024,7 +1024,7 @@ void gg::GgShader::printShaderInfoLog(GLuint shader)
 /*
 ** シェーダ：プログラムオブジェクトの情報を表示する
 */
-void gg::GgShader::printProgramInfoLog(GLuint program)
+void gg::GgShader::printProgramInfoLog(GLuint program) const
 {
   // シェーダのリンク時のログの長さを取得する
   GLsizei bufSize;
@@ -1046,7 +1046,7 @@ void gg::GgShader::printProgramInfoLog(GLuint program)
 */
 bool gg::GgShader::load(const char *vert, const char *frag,
                         const char *geom, GLenum input, GLenum output, int nvarying,
-                        const char **varyings)
+                        const char **varyings) const
 {
   GLint compiled, linked; // コンパイル結果, リンク結果
 
