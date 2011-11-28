@@ -843,38 +843,6 @@ namespace gg
   };
 
   /*
-  ** 属性情報
-  **
-  **    座標変換・光源・材質などの属性情報の基底クラス
-  */
-  class GgAttribute
-  {
-  public:
-
-    // デストラクタ
-    virtual ~GgAttribute(void) {}
-
-    // コンストラクタ
-    GgAttribute(void) {}
-
-    // 四つの GLfloat の値の設定
-    void set(GLfloat *p, GLfloat p0, GLfloat p1, GLfloat p2, GLfloat p3) const
-    {
-      p[0] = p0;
-      p[1] = p1;
-      p[2] = p2;
-      p[3] = p3;
-    }
-    void set(GLfloat *p, const GLfloat *q) const
-    {
-      p[0] = q[0];
-      p[1] = q[1];
-      p[2] = q[2];
-      p[3] = q[3];
-    }
-  };
-
-  /*
   ** バッファオブジェクト
   **
   **    頂点／インデックスバッファオブジェクトの基底クラス
