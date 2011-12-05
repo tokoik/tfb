@@ -808,15 +808,15 @@ namespace gg
     // コンストラクタ
     GgShader(
       const char *vert,                   // バーテックスシェーダのソースファイル名
-      const char *frag,                   // フラグメントシェーダのソースファイル名
+      const char *frag = 0,               // フラグメントシェーダのソースファイル名（0 なら不使用）
       const char *geom = 0,               // ジオメトリシェーダのソースファイル名（0 なら不使用）
       GLenum input = GL_TRIANGLES,        // ジオメトリシェーダの入力プリミティブ
       GLenum output = GL_TRIANGLE_STRIP,  // ジオメトリシェーダの出力プリミティブ
-      int nvarying = 0,                   // フィードバック用 varying 変数の数（0 なら不使用）
-      const char **varyings = 0           // フィードバック用 varying 変数のリスト
+      int nvarying = 0,                   // フィードバックする varying 変数の数（0 なら不使用）
+      const char **varyings = 0           // フィードバックする varying 変数のリスト
       )
+      : program(glCreateProgram())
     {
-      program = glCreateProgram();
       load(vert, frag, geom, input, output, nvarying, varyings);
     }
 
@@ -837,8 +837,8 @@ namespace gg
     }
 
     // シェーダのソースプログラムを読み込んでコンパイル・リンクしてプログラムオブジェクトを作成する
-    bool load(const char *vert, const char *frag,
-      const char *geom = 0, GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
+    bool load(const char *vert, const char *frag = 0, const char *geom = 0,
+      GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
       int nvarying = 0, const char **varyings = 0) const;
 
     // プログラムオブジェクトを使用する

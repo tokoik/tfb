@@ -1044,9 +1044,15 @@ void gg::GgShader::printProgramInfoLog(GLuint program) const
 /*
 ** シェーダ：ソースファイルを読み込んでコンパイル・リンク
 */
-bool gg::GgShader::load(const char *vert, const char *frag,
-                        const char *geom, GLenum input, GLenum output, int nvarying,
-                        const char **varyings) const
+bool gg::GgShader::load(
+  const char *vert,       // バーテックスシェーダのソースファイル名
+  const char *frag,       // フラグメントシェーダのソースファイル名
+  const char *geom,       // ジオメトリシェーダのソースファイル名
+  GLenum input,           // ジオメトリシェーダの入力プリミティブ
+  GLenum output,          // ジオメトリシェーダの出力プリミティブ
+  int nvarying,           // Transform Feedback する varying 変数の数
+  const char **varyings   // Transform Feedback する varying 変数のリスト
+  ) const
 {
   GLint compiled, linked; // コンパイル結果, リンク結果
 
@@ -1065,18 +1071,21 @@ bool gg::GgShader::load(const char *vert, const char *frag,
   glDeleteShader(vertShader);
 
   // フラグメントシェーダ
-  GLuint fragShader = glCreateShader(GL_FRAGMENT_SHADER);
-  if (!readShaderSource(fragShader, frag)) return false;
-  glCompileShader(fragShader);
-  glGetShaderiv(fragShader, GL_COMPILE_STATUS, &compiled);
-  printShaderInfoLog(fragShader);
-  if (compiled == GL_FALSE)
+  if (frag)
   {
-    std::cerr << "Error: Could not compile fragment shader source: " << frag << std::endl;
-    return false;
+    GLuint fragShader = glCreateShader(GL_FRAGMENT_SHADER);
+    if (!readShaderSource(fragShader, frag)) return false;
+    glCompileShader(fragShader);
+    glGetShaderiv(fragShader, GL_COMPILE_STATUS, &compiled);
+    printShaderInfoLog(fragShader);
+    if (compiled == GL_FALSE)
+    {
+      std::cerr << "Error: Could not compile fragment shader source: " << frag << std::endl;
+      return false;
+    }
+    glAttachShader(program, fragShader);
+    glDeleteShader(fragShader);
   }
-  glAttachShader(program, fragShader);
-  glDeleteShader(fragShader);
 
   // ジオメトリシェーダ（オプション）
   if (geom)
