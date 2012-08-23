@@ -324,7 +324,7 @@ static void idle(void)
 /*
 ** 押されているマウスのボタン
 */
-static int pressed;
+static int pressed = -1;
 
 /*
 ** マウスのクリック
