@@ -1,4 +1,4 @@
-﻿/*
+/*
 ** 簡易トラックボール処理
 */
 #include <cmath>
@@ -107,8 +107,8 @@ void Trackball::motion(int x, int y)
     
     if (a != 0.0f) {
       float ar = a * 3.141593f;
-      float as = sin(ar) / a;
-      float dq[4] = { cos(ar), dy * as, dx * as, 0.0f };
+      float as = sinf(ar) / a;
+      float dq[4] = { cosf(ar), dy * as, dx * as, 0.0f };
       
       // クォータニオンを掛けて回転を合成
       qmul(tq, dq, cq);

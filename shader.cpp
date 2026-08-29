@@ -10,7 +10,7 @@
 /*
 ** シェーダーのソースプログラムを読み込む
 */
-static bool readShaderSource(GLuint shader, const char *name)
+bool readShaderSource(GLuint shader, const char *name)
 {
   bool ret = false;
 
