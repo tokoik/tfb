@@ -1,5 +1,5 @@
-/*
-** ƒQ[ƒ€ƒOƒ‰ƒtƒBƒbƒNƒX“Á˜_—p•â•ƒvƒƒOƒ‰ƒ€
+ï»¿/*
+** ã‚²ãƒ¼ãƒ ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ç‰¹è«–ç”¨è£œåŠ©ãƒ—ãƒ­ã‚°ãƒ©ãƒ 
 **
 
 Copyright (c) 2011 Kohe Tokoi. All Rights Reserved.
@@ -29,118 +29,73 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include <cstring>
 #include <cmath>
 
-#if defined(WIN32)
-#  pragma warning(disable:4996)
-//#  pragma comment(linker, "/subsystem:\"windows\" /entry:\"mainCRTStartup\"")
-#  pragma comment(lib, "glew32.lib")
-#  include "glew.h"
-#  include "wglew.h"
-#  include "glut.h"
-#elif defined(X11)
-#  define GL_GLEXT_PROTOTYPES
-#  define GLX_GLXEXT_PROTOTYPES
-#  include <GL/gl.h>
-#  include <GL/glu.h>
-#  include <GL/glx.h>
-#  include <GL/glut.h>
-#elif defined(__APPLE__)
-#  include <OpenGL/OpenGL.h>
-#  include <GLUT/glut.h>
-// GL_ARB_texture_float
-#  define GL_RGBA32F GL_RGBA32F_ARB
-#  define GL_RGB32F GL_RGB32F_ARB
-#  define GL_ALPHA32F GL_ALPHA32F_ARB
-#  define GL_INTENSITY32F GL_INTENSITY32F_ARB
-#  define GL_LUMINANCE32F GL_LUMINANCE32F_ARB
-#  define GL_LUMINANCE_ALPHA32F GL_LUMINANCE_ALPHA32F_ARB
-#  define GL_RGBA16F GL_RGBA16F_ARB
-#  define GL_RGB16F GL_RGB16F_ARB
-#  define GL_ALPHA16F GL_ALPHA16F_ARB
-#  define GL_INTENSITY16F GL_INTENSITY16F_ARB
-#  define GL_LUMINANCE16F GL_LUMINANCE16F_ARB
-#  define GL_LUMINANCE_ALPHA16F GL_LUMINANCE_ALPHA16F_ARB
-// GL_EXT_transform_feedback
-#  define glBindBufferRange glBindBufferRangeEXT
-#  define glBindBufferOffset glBindBufferOffsetEXT
-#  define glBindBufferBase glBindBufferBaseEXT
-#  define glBeginTransformFeedback glBeginTransformFeedbackEXT
-#  define glEndTransformFeedback glEndTransformFeedbackEXT
-#  define glTransformFeedbackVaryings glTransformFeedbackVaryingsEXT
-#  define glGetTransformFeedbackVarying glGetTransformFeedbackVaryingEXT
-#  define glGetIntegerIndexedv glGetIntegerIndexedvEXT
-#  define glGetBooleanIndexedv glGetBooleanIndexedvEXT
-#  define GL_TRANSFORM_FEEDBACK_BUFFER GL_TRANSFORM_FEEDBACK_BUFFER_EXT
-#  define GL_TRANSFORM_FEEDBACK_BUFFER_START GL_TRANSFORM_FEEDBACK_BUFFER_START_EXT
-#  define GL_TRANSFORM_FEEDBACK_BUFFER_SIZE GL_TRANSFORM_FEEDBACK_BUFFER_SIZE_EXT
-#  define GL_TRANSFORM_FEEDBACK_BUFFER_BINDING GL_TRANSFORM_FEEDBACK_BUFFER_BINDING_EXT
-#  define GL_INTERLEAVED_ATTRIBS GL_INTERLEAVED_ATTRIBS_EXT
-#  define GL_SEPARATE_ATTRIBS GL_SEPARATE_ATTRIBS_EXT
-#  define GL_PRIMITIVES_GENERATED GL_PRIMITIVES_GENERATED_EXT
-#  define GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN_EXT
-#  define GL_RASTERIZER_DISCARD GL_RASTERIZER_DISCARD_EXT
-#  define GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS_EXT
-#  define GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS_EXT
-#  define GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS_EXT
-#  define GL_TRANSFORM_FEEDBACK_VARYINGS GL_TRANSFORM_FEEDBACK_VARYINGS_EXT
-#  define GL_TRANSFORM_FEEDBACK_BUFFER_MODE GL_TRANSFORM_FEEDBACK_BUFFER_MODE_EXT
-#  define GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH_EXT
-// GL_APPLE_vertex_array_object
-#  define glGenVertexArrays glGenVertexArraysAPPLE
-#  define glBindVertexArray glBindVertexArrayAPPLE
-#  define glDeleteVertexArrays glDeleteVertexArraysAPPLE
-#  define glIsVertexArray glIsVertexArrayAPPLE
-#  define GL_VERTEX_ARRAY_BINDING GL_VERTEX_ARRAY_BINDING_APPLE
-#else
-#  error "This platform is not supported."
+#if defined(_WIN32)
+#  pragma comment(linker, "/subsystem:\"windows\" /entry:\"mainCRTStartup\"")
+#  ifndef _CRT_SECURE_NO_WARNINGS
+#    define _CRT_SECURE_NO_WARNINGS
+#  endif
+#  ifndef WIN32_LEAN_AND_MEAN
+#    define WIN32_LEAN_AND_MEAN 1
+#  endif
+#  include <windows.h>
 #endif
+
+#include <GL/glew.h>
+#if defined(__APPLE__)
+#  define GL_SILENCE_DEPRECATION
+#  include <GLUT/glut.h>
+#else
+#  include <GL/freeglut.h>
+#endif
+
 
 #define GG_DEG_TO_RAD(a) ((a) * 0.017453293f)
 
 namespace gg
 {
   /*
-  ** ƒQ[ƒ€ƒOƒ‰ƒtƒBƒbƒNƒX“Á˜_‚Ì“s‡‚É‚à‚Æ‚Ã‚­‰Šú‰»
+  ** ã‚²ãƒ¼ãƒ ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ç‰¹è«–ã®éƒ½åˆã«ã‚‚ã¨ã¥ãåˆæœŸåŒ–
   **
-  **    OpenGL ‚ÌƒŒƒ“ƒ_ƒŠƒ“ƒOƒRƒ“ƒeƒLƒXƒg‚ğì¬Œã‚ÉÀs‚·‚é
+  **    OpenGL ã®ãƒ¬ãƒ³ãƒ€ãƒªãƒ³ã‚°ã‚³ãƒ³ãƒ†ã‚­ã‚¹ãƒˆã‚’ä½œæˆå¾Œã«å®Ÿè¡Œã™ã‚‹
   */
   extern void ggInit(void);
 
   /*
-  ** OpenGL ‚ÌƒGƒ‰[ƒ`ƒFƒbƒN
+  ** OpenGL ã®ã‚¨ãƒ©ãƒ¼ãƒã‚§ãƒƒã‚¯
   **
-  **    OpenGL ‚Ì API ‚ğŒÄ‚Ño‚µ’¼Œã‚ÉÀs‚·‚ê‚ÎƒGƒ‰[‚Ì‚ ‚é‚Æ‚«‚ÉƒƒbƒZ[ƒW‚ğ•\¦‚·‚é
-  **    msg ‚ÍƒƒbƒZ[ƒW‚Éæ‚¶‚é•¶š—ñ
+  **    OpenGL ã® API ã‚’å‘¼ã³å‡ºã—ç›´å¾Œã«å®Ÿè¡Œã™ã‚Œã°ã‚¨ãƒ©ãƒ¼ã®ã‚ã‚‹ã¨ãã«ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’è¡¨ç¤ºã™ã‚‹
+  **    msg ã¯ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã«ä¹—ã˜ã‚‹æ–‡å­—åˆ—
   */
   extern void ggError(const char *msg = 0);
 
   /*
-  ** FBO ‚ÌƒGƒ‰[ƒ`ƒFƒbƒN
+  ** FBO ã®ã‚¨ãƒ©ãƒ¼ãƒã‚§ãƒƒã‚¯
   **
-  **    FBO ‚Ì API ‚ğŒÄ‚Ño‚µ’¼Œã‚ÉÀs‚·‚ê‚ÎƒGƒ‰[‚Ì‚ ‚é‚Æ‚«‚ÉƒƒbƒZ[ƒW‚ğ•\¦‚·‚é
-  **    msg ‚ÍƒƒbƒZ[ƒW‚Éæ‚¶‚é•¶š—ñ
+  **    FBO ã® API ã‚’å‘¼ã³å‡ºã—ç›´å¾Œã«å®Ÿè¡Œã™ã‚Œã°ã‚¨ãƒ©ãƒ¼ã®ã‚ã‚‹ã¨ãã«ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’è¡¨ç¤ºã™ã‚‹
+  **    msg ã¯ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã«ä¹—ã˜ã‚‹æ–‡å­—åˆ—
   */
   extern void ggFBOError(const char *msg = 0);
 
   /*
-  ** •ÏŠ·s—ñ
+  ** å¤‰æ›è¡Œåˆ—
   */
   class GgMatrix
   {
-    // •ÏŠ·s—ñ‚Ì—v‘f
+    // å¤‰æ›è¡Œåˆ—ã®è¦ç´ 
     GLfloat array[16];
 
-    // s—ñ a ‚ÆƒxƒNƒgƒ‹ b ‚ÌÏ‚ğƒxƒNƒgƒ‹ c ‚É‘ã“ü‚·‚é
+    // è¡Œåˆ— a ã¨ãƒ™ã‚¯ãƒˆãƒ« b ã®ç©ã‚’ãƒ™ã‚¯ãƒˆãƒ« c ã«ä»£å…¥ã™ã‚‹
     void projection(GLfloat *c, const GLfloat *a, const GLfloat *b) const;
 
-    // s—ñ a ‚Æs—ñ b ‚ÌÏ‚ğs—ñ c ‚É‘ã“ü‚·‚é
+    // è¡Œåˆ— a ã¨è¡Œåˆ— b ã®ç©ã‚’è¡Œåˆ— c ã«ä»£å…¥ã™ã‚‹
     void multiply(GLfloat *c, const GLfloat *a, const GLfloat *b) const;
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgMatrix(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgMatrix(void) {}
     GgMatrix(const GLfloat *a)
     {
@@ -151,7 +106,7 @@ namespace gg
       load(m);
     }
 
-    // ‰‰Zq
+    // æ¼”ç®—å­
     GgMatrix &multiply(const GgMatrix &m, const GgMatrix &n)
     {
       multiply(array, m.array, n.array);
@@ -200,7 +155,7 @@ namespace gg
       return multiply(m);
     }
 
-    // •ÏŠ·s—ñ‚Ì“Ç‚İ‚İ
+    // å¤‰æ›è¡Œåˆ—ã®èª­ã¿è¾¼ã¿
     GgMatrix &load(const GLfloat *a)
     {
       memcpy(array, a, sizeof array);
@@ -211,24 +166,24 @@ namespace gg
       return load(m.array);
     }
 
-    // ’PˆÊs—ñ‚ğİ’è‚·‚é
+    // å˜ä½è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadIdentity(void);
 
-    // •½sˆÚ“®‚Ì•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // å¹³è¡Œç§»å‹•ã®å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadTranslate(GLfloat x, GLfloat y, GLfloat z, GLfloat w = 1.0f);
     GgMatrix &loadTranslate(const GLfloat *t)
     {
       return loadTranslate(t[0], t[1], t[2], t[3]);
     }
 
-    // Šg‘åk¬‚Ì•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // æ‹¡å¤§ç¸®å°ã®å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadScale(GLfloat x, GLfloat y, GLfloat z, GLfloat w = 1.0f);
     GgMatrix &loadScale(const GLfloat *s)
     {
       return loadScale(s[0], s[1], s[2], s[3]);
     }
 
-    // ‰ñ“]‚Ì•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // å›è»¢ã®å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadRotateX(GLfloat a);
     GgMatrix &loadRotateY(GLfloat a);
     GgMatrix &loadRotateZ(GLfloat a);
@@ -238,32 +193,32 @@ namespace gg
       return loadRotate(r[0], r[1], r[2], r[3]);
     }
 
-    // ‹–ì•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // ãƒ“ãƒ¥ãƒ¼å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadLookat(GLfloat ex, GLfloat ey, GLfloat ez, GLfloat tx, GLfloat ty, GLfloat tz, GLfloat ux, GLfloat uy, GLfloat uz);
     GgMatrix &loadLookat(const GLfloat *e, const GLfloat *t, const GLfloat *u)
     {
       return loadLookat(e[0], e[1], e[2], t[0], t[1], t[2], u[0], u[1], u[2]);
     }
 
-    // ’¼Œğ“Š‰e•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // ç›´äº¤æŠ•å½±å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadOrthogonal(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar);
 
-    // “§‹“§‹“Š‰e•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // é€è¦–é€è¦–æŠ•å½±å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadFrustum(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar);
 
-    // ‰æŠp‚ğw’è‚µ‚Ä“§‹“Š‰e•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // ç”»è§’ã‚’æŒ‡å®šã—ã¦é€è¦–æŠ•å½±å¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadPerspective(GLfloat fovy, GLfloat aspect, GLfloat zNear, GLfloat zFar);
 
-    // “]’us—ñ‚ğİ’è‚·‚é
+    // è»¢ç½®è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadTranspose(const GgMatrix &m);
 
-    // ‹ts—ñ‚ğİ’è‚·‚é
+    // é€†è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadInvert(const GgMatrix &m);
 
-    // –@ü•ÏŠ·s—ñ‚ğİ’è‚·‚é
+    // æ³•ç·šå¤‰æ›è¡Œåˆ—ã‚’è¨­å®šã™ã‚‹
     GgMatrix &loadNormal(const GgMatrix &m);
 
-    // •½sˆÚ“®•ÏŠ·‚ğæ‚¶‚é
+    // å¹³è¡Œç§»å‹•å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &translate(GLfloat x, GLfloat y, GLfloat z, GLfloat w = 1.0f)
     {
       GgMatrix m; m.loadTranslate(x, y, z, w); multiply(m);
@@ -274,7 +229,7 @@ namespace gg
       return translate(t[0], t[1], t[2], t[3]);
     }
 
-    // Šg‘åk¬•ÏŠ·‚ğæ‚¶‚é
+    // æ‹¡å¤§ç¸®å°å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &scale(GLfloat x, GLfloat y, GLfloat z, GLfloat w = 1.0f)
     {
       GgMatrix m;
@@ -287,7 +242,7 @@ namespace gg
       return scale(s[0], s[1], s[2], s[3]);
     }
 
-    // ‰ñ“]•ÏŠ·‚ğæ‚¶‚é
+    // å›è»¢å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &rotateX(GLfloat a)
     {
       GgMatrix m;
@@ -321,50 +276,50 @@ namespace gg
       return rotate(r[0], r[1], r[2], r[3]);
     }
 
-    // ‹–ì•ÏŠ·‚ğæ‚¶‚é
+    // ãƒ“ãƒ¥ãƒ¼å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &lookat(GLfloat ex, GLfloat ey, GLfloat ez, GLfloat tx, GLfloat ty, GLfloat tz, GLfloat ux, GLfloat uy, GLfloat uz);
     GgMatrix &lookat(const GLfloat *e, const GLfloat *t, const GLfloat *u)
     {
       return lookat(e[0], e[1], e[2], t[0], t[1], t[2], u[0], u[1], u[2]);
     }
 
-    // ’¼Œğ“Š‰e•ÏŠ·‚ğæ‚¶‚é
+    // ç›´äº¤æŠ•å½±å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &orthogonal(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar);
 
-    // “§‹“Š‰e•ÏŠ·‚ğæ‚¶‚é
+    // é€è¦–æŠ•å½±å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &frustum(GLfloat left, GLfloat right, GLfloat bottom, GLfloat top, GLfloat zNear, GLfloat zFar);
 
-    // ‰æŠp‚ğw’è‚µ‚Ä“§‹“Š‰e•ÏŠ·‚ğæ‚¶‚é
+    // ç”»è§’ã‚’æŒ‡å®šã—ã¦é€è¦–æŠ•å½±å¤‰æ›ã‚’ä¹—ã˜ã‚‹
     GgMatrix &perspective(GLfloat fovy, GLfloat aspect, GLfloat zNear, GLfloat zFar);
 
-    // “]’us—ñ‚ğ“¾‚é
+    // è»¢ç½®è¡Œåˆ—ã‚’å¾—ã‚‹
     GgMatrix transpose(void) const
     {
       GgMatrix t;
       return t.loadTranspose(*this);
     }
 
-    // ‹ts—ñ‚ğ“¾‚é
+    // é€†è¡Œåˆ—ã‚’å¾—ã‚‹
     GgMatrix invert(void) const
     {
       GgMatrix t;
       return t.loadInvert(*this);
     }
 
-    // –@ü•ÏŠ·s—ñ‚ğ“¾‚é
+    // æ³•ç·šå¤‰æ›è¡Œåˆ—ã‚’å¾—ã‚‹
     GgMatrix normal(void) const
     {
       GgMatrix t;
       return t.loadNormal(*this);
     }
 
-    // ƒxƒNƒgƒ‹‚É‘Î‚µ‚Ä“Š‰e•ÏŠ·‚ğs‚¤
+    // ãƒ™ã‚¯ãƒˆãƒ«ã«å¯¾ã—ã¦æŠ•å½±å¤‰æ›ã‚’è¡Œã†
     void projection(GLfloat *c, const GLfloat *v) const
     {
       projection(c, array, v);
     }
 
-    // •ÏŠ·s—ñ‚ğ“¾‚é
+    // å¤‰æ›è¡Œåˆ—ã‚’å¾—ã‚‹
     const GLfloat *get(void) const
     {
       return array;
@@ -372,37 +327,37 @@ namespace gg
   };
 
   /*
-  ** lŒ³”
+  ** å››å…ƒæ•°
   */
   class GgQuaternion
   {
-    // lŒ³”‚Ì—v‘f
+    // å››å…ƒæ•°ã®è¦ç´ 
     GLfloat array[4];
 
-    // lŒ³” p ‚ÆlŒ³” q ‚Ì˜a‚ğlŒ³” r ‚É‹‚ß‚é
+    // å››å…ƒæ•° p ã¨å››å…ƒæ•° q ã®å’Œã‚’å››å…ƒæ•° r ã«æ±‚ã‚ã‚‹
     void add(GLfloat *r, const GLfloat *p, const GLfloat *q) const;
 
-    // lŒ³” p ‚ÆlŒ³” q ‚Ì·‚ğlŒ³” r ‚É‹‚ß‚é
+    // å››å…ƒæ•° p ã¨å››å…ƒæ•° q ã®å·®ã‚’å››å…ƒæ•° r ã«æ±‚ã‚ã‚‹
     void subtract(GLfloat *r, const GLfloat *p, const GLfloat *q) const;
 
-    // lŒ³” p ‚ÆlŒ³” q ‚ÌÏ‚ğlŒ³” r ‚É‹‚ß‚é
+    // å››å…ƒæ•° p ã¨å››å…ƒæ•° q ã®ç©ã‚’å››å…ƒæ•° r ã«æ±‚ã‚ã‚‹
     void multiply(GLfloat *r, const GLfloat *p, const GLfloat *q) const;
 
-    // lŒ³” q ‚ª•\‚·‰ñ“]‚Ì•ÏŠ·s—ñ‚ğ m ‚É‹‚ß‚é
+    // å››å…ƒæ•° q ãŒè¡¨ã™å›è»¢ã®å¤‰æ›è¡Œåˆ—ã‚’ m ã«æ±‚ã‚ã‚‹
     void toMatrix(GLfloat *m, const GLfloat *q) const;
 
-    // ‰ñ“]‚Ì•ÏŠ·s—ñ m ‚ª•\‚·lŒ³”‚ğ q ‚É‹‚ß‚é
+    // å›è»¢ã®å¤‰æ›è¡Œåˆ— m ãŒè¡¨ã™å››å…ƒæ•°ã‚’ q ã«æ±‚ã‚ã‚‹
     void toQuaternion(GLfloat *q, const GLfloat *m) const;
 
-    // ‹…–ÊüŒ`•âŠÔ q ‚Æ r ‚ğ t ‚Å•âŠÔ‚µ‚½lŒ³”‚ğ p ‚É‹‚ß‚é
+    // çƒé¢ç·šå½¢è£œé–“ q ã¨ r ã‚’ t ã§è£œé–“ã—ãŸå››å…ƒæ•°ã‚’ p ã«æ±‚ã‚ã‚‹
     void slerp(GLfloat *p, const GLfloat *q, const GLfloat *r, GLfloat t) const;
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgQuaternion(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgQuaternion(void) {}
     GgQuaternion(GLfloat x, GLfloat y, GLfloat z, GLfloat w)
     {
@@ -417,7 +372,7 @@ namespace gg
       load(q);
     }
 
-    // ‰‰Zq
+    // æ¼”ç®—å­
     GgQuaternion &operator=(const GLfloat *a)
     {
       return load(a);
@@ -487,7 +442,7 @@ namespace gg
       return multiply(q);
     }
 
-    // lŒ³”‚ğİ’è‚·‚é
+    // å››å…ƒæ•°ã‚’è¨­å®šã™ã‚‹
     GgQuaternion &load(GLfloat x, GLfloat y, GLfloat z, GLfloat w)
     {
       array[0] = x;
@@ -505,33 +460,33 @@ namespace gg
       return load(q.array);
     }
 
-    // ‰ñ“]‚Ì•ÏŠ·s—ñ m ‚ğ•\‚·lŒ³”‚ğİ’è‚·‚é
+    // å›è»¢ã®å¤‰æ›è¡Œåˆ— m ã‚’è¡¨ã™å››å…ƒæ•°ã‚’è¨­å®šã™ã‚‹
     GgQuaternion &loadMatrix(const GLfloat *m)
     {
       toQuaternion(array, m); return *this;
     }
 
-    // ’PˆÊŒ³‚ğİ’è‚·‚é
+    // å˜ä½å…ƒã‚’è¨­å®šã™ã‚‹
     GgQuaternion &loadIdentity(void)
     {
       return load(0.0f, 0.0f, 0.0f, 1.0f);
     }
 
-    // (x, y, z) ‚ğ²‚Æ‚µ‚ÄŠp“x a ‰ñ“]‚·‚é‘Œ¹”‚ğİ’è‚·‚é
+    // (x, y, z) ã‚’è»¸ã¨ã—ã¦è§’åº¦ a å›è»¢ã™ã‚‹è³‡æºæ•°ã‚’è¨­å®šã™ã‚‹
     GgQuaternion &loadRotate(GLfloat x, GLfloat y, GLfloat z, GLfloat a);
     GgQuaternion &loadRotate(const GLfloat *v, GLfloat a)
     {
       return loadRotate(v[0], v[1], v[2], a);
     }
 
-    // ƒIƒCƒ‰[Šp (h, p, r) ‚Å—^‚¦‚ç‚ê‚½‰ñ“]‚ğ•\‚·lŒ³”‚ğİ’è‚·‚é
+    // ã‚ªã‚¤ãƒ©ãƒ¼è§’ (h, p, r) ã§ä¸ãˆã‚‰ã‚ŒãŸå›è»¢ã‚’è¡¨ã™å››å…ƒæ•°ã‚’è¨­å®šã™ã‚‹
     GgQuaternion &loadEuler(GLfloat h, GLfloat p, GLfloat r);
     GgQuaternion &loadEuler(const GLfloat *e)
     {
       return loadEuler(e[0], e[1], e[2]);
     }
 
-    // lŒ³”‚Ì˜a‚ğ‹‚ß‚é
+    // å››å…ƒæ•°ã®å’Œã‚’æ±‚ã‚ã‚‹
     GgQuaternion &add(const GgQuaternion &p, const GgQuaternion &q)
     {
       add(array, p.array, q.array);
@@ -553,7 +508,7 @@ namespace gg
       return add(q.array);
     }
 
-    // lŒ³”‚Ì·‚ğ‹‚ß‚é
+    // å››å…ƒæ•°ã®å·®ã‚’æ±‚ã‚ã‚‹
     GgQuaternion &subtract(const GgQuaternion &p, const GgQuaternion &q)
     {
       subtract(array, p.array, q.array);
@@ -575,7 +530,7 @@ namespace gg
       return subtract(q.array);
     }
 
-    // lŒ³”‚ÌÏ‚ğ‹‚ß‚é
+    // å››å…ƒæ•°ã®ç©ã‚’æ±‚ã‚ã‚‹
     GgQuaternion &multiply(const GgQuaternion &p, const GgQuaternion &q)
     {
       multiply(array, p.array, q.array);
@@ -596,7 +551,7 @@ namespace gg
       return multiply(q.array);
     }
 
-    // ‹…–ÊüŒ`•âŠÔ
+    // çƒé¢ç·šå½¢è£œé–“
     GgQuaternion &slerp(const GgQuaternion &q, const GgQuaternion &r, GLfloat t)
     {
       slerp(array, q.array, r.array, t);
@@ -628,19 +583,19 @@ namespace gg
       return *this;
     }
 
-    // lŒ³”‚Ìƒmƒ‹ƒ€‚ğ‹‚ß‚é
+    // å››å…ƒæ•°ã®ãƒãƒ«ãƒ ã‚’æ±‚ã‚ã‚‹
     GLfloat norm(void) const;
 
-    // ‹¤–ğlŒ³”‚ğ‹‚ß‚é
+    // å…±å½¹å››å…ƒæ•°ã‚’æ±‚ã‚ã‚‹
     GgQuaternion conjugate(void) const;
 
-    // lŒ³”‚Ì‹t‚ğ‹‚ß‚é
+    // å››å…ƒæ•°ã®é€†ã‚’æ±‚ã‚ã‚‹
     GgQuaternion invert(void) const;
 
-    // lŒ³”‚ğ³‹K‰»‚·‚é
+    // å››å…ƒæ•°ã‚’æ­£è¦åŒ–ã™ã‚‹
     GgQuaternion normalize(void) const;
 
-    // lŒ³”‚ğ‹‚ß‚é
+    // å››å…ƒæ•°ã‚’æ±‚ã‚ã‚‹
     const GLfloat *get(void) const
     {
       return array;
@@ -653,7 +608,7 @@ namespace gg
       a[3] = array[3];
     }
 
-    // lŒ³”‚ª•\‚·‰ñ“]‚Ìs—ñ‚ğ m ‚É‹‚ß‚é
+    // å››å…ƒæ•°ãŒè¡¨ã™å›è»¢ã®è¡Œåˆ—ã‚’ m ã«æ±‚ã‚ã‚‹
     void getMatrix(GLfloat *m) const
     {
       toMatrix(m, array);
@@ -661,45 +616,45 @@ namespace gg
   };
 
   /*
-  ** ƒeƒNƒXƒ`ƒƒ
+  ** ãƒ†ã‚¯ã‚¹ãƒãƒ£
   **
-  **    ŠgU”½ËFƒeƒNƒXƒ`ƒƒ‚ğ“Ç‚İ‚ñ‚ÅƒeƒNƒXƒ`ƒƒƒIƒuƒWƒFƒNƒg‚ğì¬‚·‚é
+  **    æ‹¡æ•£åå°„è‰²ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’èª­ã¿è¾¼ã‚“ã§ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œæˆã™ã‚‹
   */
   class GgTexture
   {
-    // ƒeƒNƒXƒ`ƒƒ–¼
+    // ãƒ†ã‚¯ã‚¹ãƒãƒ£å
     GLuint texture;
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgTexture(void)
     {
       glDeleteTextures(1, &texture);
     }
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgTexture(void)
     {
       glGenTextures(1, &texture);
     }
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgTexture(
-      const char *filename,               // ‰æ‘œƒtƒ@ƒCƒ‹–¼i3/4 ƒ`ƒƒƒlƒ‹‚Ì RAW ‰æ‘œj
-      int width, int height,              // ‰æ‘œ‚Ì•‚Æ‚‚³i2^n ‰æ‘fj
-      GLenum format = GL_RGB              // “Ç‚İ‚Ş‰æ‘œ‚Ì‘® (GL_RGB/GL_RGBA)
+      const char *filename,               // ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«åï¼ˆ3/4 ãƒãƒ£ãƒãƒ«ã® RAW ç”»åƒï¼‰
+      int width, int height,              // ç”»åƒã®å¹…ã¨é«˜ã•ï¼ˆ2^n ç”»ç´ ï¼‰
+      GLenum format = GL_RGB              // èª­ã¿è¾¼ã‚€ç”»åƒã®æ›¸å¼ (GL_RGB/GL_RGBA)
       )
     {
       glGenTextures(1, &texture);
       load(filename, width, height, format);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgTexture(const GgTexture &o)
       : texture(o.texture) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgTexture &operator=(const GgTexture &o)
     {
       if (this != &o)
@@ -711,17 +666,17 @@ namespace gg
       return *this;
     }
 
-    // ŠgU”½ËFƒeƒNƒXƒ`ƒƒ‚ğ“Ç‚İ‚Ş
-    //    filename: ƒtƒ@ƒCƒ‹–¼, width, height: •‚Æ‚‚³ (2^n), format: GL_RGB ‚© GL_RGBA
+    // æ‹¡æ•£åå°„è‰²ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’èª­ã¿è¾¼ã‚€
+    //    filename: ãƒ•ã‚¡ã‚¤ãƒ«å, width, height: å¹…ã¨é«˜ã• (2^n), format: GL_RGB ã‹ GL_RGBA
     void load(const char *filename, int width, int height, GLenum format = GL_RGB) const;
 
-    // ƒeƒNƒXƒ`ƒƒƒIƒuƒWƒFƒNƒg‚ğg—p‚·‚é
+    // ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½¿ç”¨ã™ã‚‹
     void bind(void) const
     {
       glBindTexture(GL_TEXTURE_2D, texture);
     }
     
-    // ƒeƒNƒXƒ`ƒƒƒIƒuƒWƒFƒNƒg–¼‚ğæ“¾‚·‚é
+    // ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã‚’å–å¾—ã™ã‚‹
     GLuint tex(void) const
     {
       return texture;
@@ -729,36 +684,36 @@ namespace gg
   };
 
   /*
-  ** –@üƒ}ƒbƒv
+  ** æ³•ç·šãƒãƒƒãƒ—
   **
-  **    ‚‚³ƒ}ƒbƒviƒOƒŒƒCƒXƒP[ƒ‹‰æ‘œj‚ğ“Ç‚İ‚ñ‚Å–@üƒ}ƒbƒv‚ğì¬‚·‚é
+  **    é«˜ã•ãƒãƒƒãƒ—ï¼ˆã‚°ãƒ¬ã‚¤ã‚¹ã‚±ãƒ¼ãƒ«ç”»åƒï¼‰ã‚’èª­ã¿è¾¼ã‚“ã§æ³•ç·šãƒãƒƒãƒ—ã‚’ä½œæˆã™ã‚‹
   */
   class GgNormalTexture
     : public GgTexture
   {
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgNormalTexture(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgNormalTexture(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgNormalTexture(
-      const char *filename,               // ‰æ‘œƒtƒ@ƒCƒ‹–¼i1 ƒ`ƒƒƒlƒ‹‚Ì RAW ‰æ‘œj
-      int width, int height,              // ‰æ‘œ‚Ì•‚Æ‚‚³i2^n ‰æ‘fj
-      float nz = 1.0f                     // –@üƒ}ƒbƒv‚Ì z ¬•ª‚Ì’l
-      ) : GgTexture()                     // ƒeƒNƒXƒ`ƒƒƒIƒuƒWƒFƒNƒg‚ğì¬‚·‚é
+      const char *filename,               // ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«åï¼ˆ1 ãƒãƒ£ãƒãƒ«ã® RAW ç”»åƒï¼‰
+      int width, int height,              // ç”»åƒã®å¹…ã¨é«˜ã•ï¼ˆ2^n ç”»ç´ ï¼‰
+      float nz = 1.0f                     // æ³•ç·šãƒãƒƒãƒ—ã® z æˆåˆ†ã®å€¤
+      ) : GgTexture()                     // ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œæˆã™ã‚‹
     {
       load(filename, width, height, nz);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgNormalTexture(const GgNormalTexture &o)
       : GgTexture(o) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgNormalTexture &operator=(const GgNormalTexture &o)
     {
       if (this != &o)
@@ -769,62 +724,62 @@ namespace gg
       return *this;
     }
 
-    // ‚‚³ƒ}ƒbƒv‚ğ“Ç‚İ‚ñ‚Å–@üƒ}ƒbƒv‚ğì¬‚·‚é
-    //    filename: ƒtƒ@ƒCƒ‹–¼, width, height: •‚Æ‚‚³ (2^n), nz: –@üƒ}ƒbƒv‚Ì z ¬•ª‚Ì’l
+    // é«˜ã•ãƒãƒƒãƒ—ã‚’èª­ã¿è¾¼ã‚“ã§æ³•ç·šãƒãƒƒãƒ—ã‚’ä½œæˆã™ã‚‹
+    //    filename: ãƒ•ã‚¡ã‚¤ãƒ«å, width, height: å¹…ã¨é«˜ã• (2^n), nz: æ³•ç·šãƒãƒƒãƒ—ã® z æˆåˆ†ã®å€¤
     void load(const char *filename, int width, int height, float nz = 1.0f) const;
   };
 
   /*
-  ** ƒVƒF[ƒ_
+  ** ã‚·ã‚§ãƒ¼ãƒ€
   **
-  **    ƒVƒF[ƒ_‚ÌŠî’êƒNƒ‰ƒX
+  **    ã‚·ã‚§ãƒ¼ãƒ€ã®åŸºåº•ã‚¯ãƒ©ã‚¹
   */
   class GgShader
   {
-    // ƒvƒƒOƒ‰ƒ€–¼
+    // ãƒ—ãƒ­ã‚°ãƒ©ãƒ å
     GLuint program;
 
-    // ƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ğ“Ç‚İ‚Ş
+    // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’èª­ã¿è¾¼ã‚€
     bool readShaderSource(GLuint shader, const char *filename) const;
 
-    // ƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ÌƒRƒ“ƒpƒCƒ‹î•ñ‚ğ•\¦‚·‚é
+    // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«æƒ…å ±ã‚’è¡¨ç¤ºã™ã‚‹
     void printShaderInfoLog(GLuint shader) const;
 
-    // ƒVƒF[ƒ_‚ÌƒIƒuƒWƒFƒNƒgƒvƒƒOƒ‰ƒ€‚ÌƒŠƒ“ƒNî•ñ‚ğ•\¦‚·‚é
+    // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ãƒªãƒ³ã‚¯æƒ…å ±ã‚’è¡¨ç¤ºã™ã‚‹
     void printProgramInfoLog(GLuint program) const;
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgShader(void)
     {
       glDeleteProgram(program);
     }
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgShader(void)
       : program(glCreateProgram()) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgShader(
-      const char *vert,                   // ƒo[ƒeƒbƒNƒXƒVƒF[ƒ_‚Ìƒ\[ƒXƒtƒ@ƒCƒ‹–¼
-      const char *frag = 0,               // ƒtƒ‰ƒOƒƒ“ƒgƒVƒF[ƒ_‚Ìƒ\[ƒXƒtƒ@ƒCƒ‹–¼i0 ‚È‚ç•sg—pj
-      const char *geom = 0,               // ƒWƒIƒƒgƒŠƒVƒF[ƒ_‚Ìƒ\[ƒXƒtƒ@ƒCƒ‹–¼i0 ‚È‚ç•sg—pj
-      GLenum input = GL_TRIANGLES,        // ƒWƒIƒƒgƒŠƒVƒF[ƒ_‚Ì“ü—ÍƒvƒŠƒ~ƒeƒBƒu
-      GLenum output = GL_TRIANGLE_STRIP,  // ƒWƒIƒƒgƒŠƒVƒF[ƒ_‚Ìo—ÍƒvƒŠƒ~ƒeƒBƒu
-      int nvarying = 0,                   // ƒtƒB[ƒhƒoƒbƒN‚·‚é varying •Ï”‚Ì”i0 ‚È‚ç•sg—pj
-      const char **varyings = 0           // ƒtƒB[ƒhƒoƒbƒN‚·‚é varying •Ï”‚ÌƒŠƒXƒg
+      const char *vert,                   // ãƒãƒ¼ãƒ†ãƒƒã‚¯ã‚¹ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ•ã‚¡ã‚¤ãƒ«å
+      const char *frag = 0,               // ãƒ•ãƒ©ã‚°ãƒ¡ãƒ³ãƒˆã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ•ã‚¡ã‚¤ãƒ«åï¼ˆ0 ãªã‚‰ä¸ä½¿ç”¨ï¼‰
+      const char *geom = 0,               // ã‚¸ã‚ªãƒ¡ãƒˆãƒªã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ•ã‚¡ã‚¤ãƒ«åï¼ˆ0 ãªã‚‰ä¸ä½¿ç”¨ï¼‰
+      GLenum input = GL_TRIANGLES,        // ã‚¸ã‚ªãƒ¡ãƒˆãƒªã‚·ã‚§ãƒ¼ãƒ€ã®å…¥åŠ›ãƒ—ãƒªãƒŸãƒ†ã‚£ãƒ–
+      GLenum output = GL_TRIANGLE_STRIP,  // ã‚¸ã‚ªãƒ¡ãƒˆãƒªã‚·ã‚§ãƒ¼ãƒ€ã®å‡ºåŠ›ãƒ—ãƒªãƒŸãƒ†ã‚£ãƒ–
+      int nvarying = 0,                   // ãƒ•ã‚£ãƒ¼ãƒ‰ãƒãƒƒã‚¯ã™ã‚‹ varying å¤‰æ•°ã®æ•°ï¼ˆ0 ãªã‚‰ä¸ä½¿ç”¨ï¼‰
+      const char **varyings = 0           // ãƒ•ã‚£ãƒ¼ãƒ‰ãƒãƒƒã‚¯ã™ã‚‹ varying å¤‰æ•°ã®ãƒªã‚¹ãƒˆ
       )
       : program(glCreateProgram())
     {
       load(vert, frag, geom, input, output, nvarying, varyings);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgShader(const GgShader &o)
       : program(o.program) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgShader &operator=(const GgShader &o)
     {
       if (this != &o)
@@ -836,18 +791,18 @@ namespace gg
       return *this;
     }
 
-    // ƒVƒF[ƒ_‚Ìƒ\[ƒXƒvƒƒOƒ‰ƒ€‚ğ“Ç‚İ‚ñ‚ÅƒRƒ“ƒpƒCƒ‹EƒŠƒ“ƒN‚µ‚ÄƒvƒƒOƒ‰ƒ€ƒIƒuƒWƒFƒNƒg‚ğì¬‚·‚é
+    // ã‚·ã‚§ãƒ¼ãƒ€ã®ã‚½ãƒ¼ã‚¹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’èª­ã¿è¾¼ã‚“ã§ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«ãƒ»ãƒªãƒ³ã‚¯ã—ã¦ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½œæˆã™ã‚‹
     bool load(const char *vert, const char *frag = 0, const char *geom = 0,
       GLenum input = GL_TRIANGLES, GLenum output = GL_TRIANGLE_STRIP,
       int nvarying = 0, const char **varyings = 0) const;
 
-    // ƒvƒƒOƒ‰ƒ€ƒIƒuƒWƒFƒNƒg‚ğg—p‚·‚é
+    // ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½¿ç”¨ã™ã‚‹
     void use(void) const
     {
       glUseProgram(program);
     }
     
-    // ƒvƒƒOƒ‰ƒ€ƒIƒuƒWƒFƒNƒg–¼‚ğæ“¾‚·‚é
+    // ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã‚’å–å¾—ã™ã‚‹
     GLuint getProgram(void) const
     {
       return program;
@@ -855,48 +810,48 @@ namespace gg
   };
 
   /*
-  ** ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg
+  ** ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
   **
-  **    ’¸“_^ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ÌŠî’êƒNƒ‰ƒX
+  **    é ‚ç‚¹ï¼ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®åŸºåº•ã‚¯ãƒ©ã‚¹
   */
   template <typename T> class GgBuffer
   {
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     GLuint buffer;
 
-    // ƒf[ƒ^”
+    // ãƒ‡ãƒ¼ã‚¿æ•°
     unsigned int number;
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgBuffer<T>(void)
     {
       glDeleteBuffers(1, &buffer);
     }
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgBuffer<T>(void)
       : number(0)
     {
       glGenBuffers(1, &buffer);
     }
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgBuffer<T>(GLenum target, unsigned int n, const T *data, GLenum usage = GL_STATIC_DRAW)
     {
       glGenBuffers(1, &buffer);
       load(target, n, data, usage);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgBuffer<T>(const GgBuffer<T> &o)
     {
       buffer = o.buffer;
       number = o.number;
     }
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgBuffer<T> &operator=(const GgBuffer<T> &o)
     {
       if (this != &o)
@@ -909,7 +864,7 @@ namespace gg
       return *this;
     }
 
-    // ƒf[ƒ^‚Ìæ“¾
+    // ãƒ‡ãƒ¼ã‚¿ã®å–å¾—
     void load(GLenum target, unsigned int n, const T *data, GLenum usage = GL_STATIC_DRAW)
     {
       number = n;
@@ -917,13 +872,13 @@ namespace gg
       glBufferData(target, sizeof (T) * n, data, usage);
     }
 
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg–¼‚ğ“¾‚é
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã‚’å¾—ã‚‹
     GLuint buf(void) const
     {
       return buffer;
     }
 
-    // ƒf[ƒ^‚Ì”‚ğ“¾‚é
+    // ãƒ‡ãƒ¼ã‚¿ã®æ•°ã‚’å¾—ã‚‹
     unsigned int num(void) const
     {
       return number;
@@ -931,24 +886,24 @@ namespace gg
   };
 
   /*
-  ** “_ŒQ
+  ** ç‚¹ç¾¤
   **
-  **    ’¸“_ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğg—p‚·‚éŒ`óƒf[ƒ^‚Ì‚½‚ß‚ÌŠî’êƒNƒ‰ƒX
+  **    é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ä½¿ç”¨ã™ã‚‹å½¢çŠ¶ãƒ‡ãƒ¼ã‚¿ã®ãŸã‚ã®åŸºåº•ã‚¯ãƒ©ã‚¹
   */
   class GgPoints
   {
-    // ’¸“_ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg
+    // é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     GgBuffer<GLfloat[3]> position;
     
   protected:
 
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg–¼‚ğ“¾‚é
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã‚’å¾—ã‚‹
     GLuint pbuf(void) const
     {
       return position.buf();
     }
 
-    // ƒf[ƒ^‚Ì”‚ğ“¾‚é
+    // ãƒ‡ãƒ¼ã‚¿ã®æ•°ã‚’å¾—ã‚‹
     unsigned int pnum(void) const
     {
       return position.num();
@@ -956,24 +911,24 @@ namespace gg
 
   public:
     
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgPoints(void) {}
     
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgPoints(void) {}
     
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    //    n: ’¸“_”, pos: ’¸“_‚ÌˆÊ’u
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    //    n: é ‚ç‚¹æ•°, pos: é ‚ç‚¹ã®ä½ç½®
     GgPoints(int n, const GLfloat (*pos)[3], GLenum usage = GL_STATIC_DRAW)
     {
       load(n, pos, usage);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgPoints(const GgPoints &o)
       : position(o.position) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgPoints &operator=(const GgPoints &o)
     {
       if (this != &o)
@@ -984,40 +939,40 @@ namespace gg
       return *this;
     }
     
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğŠm•Û‚µ‚Ä’¸“_‚ğŠi”[‚·‚é
-    //    n: ’¸“_”, pos: ’¸“_‚ÌˆÊ’u
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç¢ºä¿ã—ã¦é ‚ç‚¹ã‚’æ ¼ç´ã™ã‚‹
+    //    n: é ‚ç‚¹æ•°, pos: é ‚ç‚¹ã®ä½ç½®
     void load(int n, const GLfloat (*pos)[3], GLenum usage = GL_STATIC_DRAW)
     {
       position.load(GL_ARRAY_BUFFER, n, pos, usage);
     }
 
-    // “_ŒQ‚ğ•`‰æ‚·‚éè‘±‚«
+    // ç‚¹ç¾¤ã‚’æç”»ã™ã‚‹æ‰‹ç¶šã
     virtual void draw(GLint pvLoc, GLenum mode = GL_POINTS);
   };
   
   /*
-  ** OŠpŒ`ŒQ
+  ** ä¸‰è§’å½¢ç¾¤
   **
-  **    ’¸“_‘®«‚Ì‚İ‚Å•\‚³‚ê‚½}Œ`‚Ì‚½‚ß‚ÌŠî’êƒNƒ‰ƒX
+  **    é ‚ç‚¹å±æ€§ã®ã¿ã§è¡¨ã•ã‚ŒãŸå›³å½¢ã®ãŸã‚ã®åŸºåº•ã‚¯ãƒ©ã‚¹
   */
   class GgTriangles
     : public GgPoints
   {
-    // –@ü‚Ì’¸“_ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg
+    // æ³•ç·šã®é ‚ç‚¹ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     GgBuffer<GLfloat[3]> normal;
 
-    // ’¸“_‘®«‚ÌêŠ
+    // é ‚ç‚¹å±æ€§ã®å ´æ‰€
     GLint location;
 
   protected:
 
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg–¼‚ğ“¾‚é
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã‚’å¾—ã‚‹
     GLuint nbuf(void) const
     {
       return normal.buf();
     }
 
-    // ƒf[ƒ^‚Ì”‚ğ“¾‚é
+    // ãƒ‡ãƒ¼ã‚¿ã®æ•°ã‚’å¾—ã‚‹
     unsigned int nnum(void) const
     {
       return normal.num();
@@ -1025,25 +980,25 @@ namespace gg
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgTriangles(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgTriangles(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    //    n: ’¸“_”, pos: ’¸“_‚ÌˆÊ’u, norm: ’¸“_‚Ì–@ü
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    //    n: é ‚ç‚¹æ•°, pos: é ‚ç‚¹ã®ä½ç½®, norm: é ‚ç‚¹ã®æ³•ç·š
     GgTriangles(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3], GLenum usage = GL_STATIC_DRAW)
       : GgPoints(n, pos, usage)
     {
       normal.load(GL_ARRAY_BUFFER, n, norm, usage);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgTriangles(const GgTriangles &o)
       : GgPoints(o), normal(o.normal) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgTriangles &operator=(const GgTriangles &o)
     {
       if (this != &o)
@@ -1055,42 +1010,42 @@ namespace gg
       return *this;
     }
     
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğŠm•Û‚µ‚ÄˆÊ’u‚Æ–@ü‚ğŠi”[‚·‚é
-    //    n: ’¸“_”, pos: ’¸“_‚ÌˆÊ’u, norm: ’¸“_‚Ì–@ü
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç¢ºä¿ã—ã¦ä½ç½®ã¨æ³•ç·šã‚’æ ¼ç´ã™ã‚‹
+    //    n: é ‚ç‚¹æ•°, pos: é ‚ç‚¹ã®ä½ç½®, norm: é ‚ç‚¹ã®æ³•ç·š
     void load(int n, const GLfloat (*pos)[3], const GLfloat (*norm)[3], GLenum usage = GL_STATIC_DRAW)
     {
       GgPoints::load(n, pos, usage);
       normal.load(GL_ARRAY_BUFFER, n, norm, usage);
     }
 
-    // OŠpŒ`ŒQ‚ğ•`‰æ‚·‚éè‘±‚«
+    // ä¸‰è§’å½¢ç¾¤ã‚’æç”»ã™ã‚‹æ‰‹ç¶šã
     virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLES);
   };
 
   /*
-  ** ‹éŒ`
+  ** çŸ©å½¢
   **
-  **    xy •½–Êã‚Ì‹éŒ`‚ÌŒ`óƒf[ƒ^
+  **    xy å¹³é¢ä¸Šã®çŸ©å½¢ã®å½¢çŠ¶ãƒ‡ãƒ¼ã‚¿
   */
   class GgRectangle
     : public GgTriangles
   {
   public:
     
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgRectangle(void) {}
     
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgRectangle(GLfloat w = 2.0f, GLfloat h = 2.0f)
     {
       resize(w, h);
     }
     
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgRectangle(const GgRectangle &o)
       : GgTriangles(o) {}
     
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgRectangle &operator=(const GgRectangle &o)
     {
       if (this != &o)
@@ -1101,11 +1056,11 @@ namespace gg
       return *this;
     }
     
-    // ‹éŒ`‚ÌƒTƒCƒY‚ğ•ÏX‚·‚é
-    //    w, h: ‹éŒ`‚Ì•‚Æ‚‚³
+    // çŸ©å½¢ã®ã‚µã‚¤ã‚ºã‚’å¤‰æ›´ã™ã‚‹
+    //    w, h: çŸ©å½¢ã®å¹…ã¨é«˜ã•
     void resize(GLfloat w, GLfloat h);
 
-    // OŠpŒ`ŒQ‚ğ•`‰æ‚·‚éè‘±‚«
+    // ä¸‰è§’å½¢ç¾¤ã‚’æç”»ã™ã‚‹æ‰‹ç¶šã
     virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLE_FAN)
     {
       GgTriangles::draw(pvLoc, nvLoc, mode);
@@ -1113,29 +1068,29 @@ namespace gg
   };
 
   /*
-  ** ‘È‰~Œ`
+  ** æ¥•å††å½¢
   **
-  **    OŠpŒ`‚ÌŒ`óƒf[ƒ^‚Å•\‚µ‚½ xy •½–Êã‚Ì‘È‰~Œ`
+  **    ä¸‰è§’å½¢ã®å½¢çŠ¶ãƒ‡ãƒ¼ã‚¿ã§è¡¨ã—ãŸ xy å¹³é¢ä¸Šã®æ¥•å††å½¢
   */
   class GgEllipse
     : public GgTriangles
   {
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgEllipse(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgEllipse(GLfloat w = 2.0f, GLfloat h = 2.0f, int slices = 16)
     {
       resize(w, h, slices);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgEllipse(const GgEllipse &o)
       : GgTriangles(o) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgEllipse &operator=(const GgEllipse &o)
     {
       if (this != &o)
@@ -1146,11 +1101,11 @@ namespace gg
       return *this;
     }
 
-    // ‘È‰~Œ`‚ÌƒTƒCƒY‚Æ•ªŠ„”‚ğ•ÏX‚·‚é
-    //    w: ‘È‰~Œ`‚Ì•, h: ‘È‰~Œ`‚Ì‚‚³, slices: •Ó‚Ì”i•ªŠ„”j
+    // æ¥•å††å½¢ã®ã‚µã‚¤ã‚ºã¨åˆ†å‰²æ•°ã‚’å¤‰æ›´ã™ã‚‹
+    //    w: æ¥•å††å½¢ã®å¹…, h: æ¥•å††å½¢ã®é«˜ã•, slices: è¾ºã®æ•°ï¼ˆåˆ†å‰²æ•°ï¼‰
     void resize(GLfloat w, GLfloat h, int slices = 16);
 
-    // OŠpŒ`ŒQ‚ğ•`‰æ‚·‚éè‘±‚«
+    // ä¸‰è§’å½¢ç¾¤ã‚’æç”»ã™ã‚‹æ‰‹ç¶šã
     virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLE_FAN)
     {
       GgTriangles::draw(pvLoc, nvLoc, mode);
@@ -1158,25 +1113,25 @@ namespace gg
   };
 
   /*
-  ** OŠpŒ`ƒƒbƒVƒ…
+  ** ä¸‰è§’å½¢ãƒ¡ãƒƒã‚·ãƒ¥
   **
-  **    ’¸“_ƒCƒ“ƒfƒbƒNƒX‚ğg—p‚·‚é}Œ`‚Ì‚½‚ß‚ÌŠî’êƒNƒ‰ƒX
+  **    é ‚ç‚¹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’ä½¿ç”¨ã™ã‚‹å›³å½¢ã®ãŸã‚ã®åŸºåº•ã‚¯ãƒ©ã‚¹
   */
   class GgMesh
     : public GgTriangles
   {
-    // ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg
+    // ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     GgBuffer<GLuint[3]> index;
 
   protected:
 
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg–¼‚ğ“¾‚é
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆåã‚’å¾—ã‚‹
     GLuint fbuf(void) const
     {
       return index.buf();
     }
 
-    // ƒf[ƒ^‚Ì”‚ğ“¾‚é
+    // ãƒ‡ãƒ¼ã‚¿ã®æ•°ã‚’å¾—ã‚‹
     unsigned int fnum(void) const
     {
       return index.num();
@@ -1184,15 +1139,15 @@ namespace gg
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgMesh(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgMesh(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    //    n: ’¸“_”, pos: ’¸“_‚ÌˆÊ’u, norm:’¸“_‚Ì–@ü
-    //    f: –Ê”, face: ’¸“_‚ÌƒCƒ“ƒfƒbƒNƒXƒf[ƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    //    n: é ‚ç‚¹æ•°, pos: é ‚ç‚¹ã®ä½ç½®, norm:é ‚ç‚¹ã®æ³•ç·š
+    //    f: é¢æ•°, face: é ‚ç‚¹ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿
     GgMesh(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3],
       const GLuint (*face)[3], GLenum usage = GL_STATIC_DRAW)
       : GgTriangles(n, pos, norm, usage)
@@ -1200,11 +1155,11 @@ namespace gg
       index.load(GL_ELEMENT_ARRAY_BUFFER, f, face);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgMesh(const GgMesh &o)
       : GgTriangles(o), index(o.index) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgMesh &operator=(const GgMesh &o)
     {
       if (this != &o)
@@ -1216,9 +1171,9 @@ namespace gg
       return *this;
     }
 
-    // ƒoƒbƒtƒ@ƒIƒuƒWƒFƒNƒg‚ğŠm•Û‚µ‚ÄˆÊ’u‚Æ–@ü‚ÆƒCƒ“ƒfƒbƒNƒX‚ğŠi”[‚·‚é
-    //    n: ’¸“_”, pos: ’¸“_‚ÌˆÊ’u, norm:’¸“_‚Ì–@ü
-    //    f: –Ê”, face: ’¸“_‚ÌƒCƒ“ƒfƒbƒNƒXƒf[ƒ^
+    // ãƒãƒƒãƒ•ã‚¡ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ç¢ºä¿ã—ã¦ä½ç½®ã¨æ³•ç·šã¨ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’æ ¼ç´ã™ã‚‹
+    //    n: é ‚ç‚¹æ•°, pos: é ‚ç‚¹ã®ä½ç½®, norm:é ‚ç‚¹ã®æ³•ç·š
+    //    f: é¢æ•°, face: é ‚ç‚¹ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãƒ‡ãƒ¼ã‚¿
     void load(int n, int f, const GLfloat (*pos)[3], const GLfloat (*norm)[3],
       const GLuint (*face)[3], GLenum usage = GL_STATIC_DRAW)
     {
@@ -1226,36 +1181,36 @@ namespace gg
       index.load(GL_ELEMENT_ARRAY_BUFFER, f, face);
     }
 
-    // OŠpŒ`ƒƒbƒVƒ…‚ğ•`‰æ‚·‚éè‘±‚«
+    // ä¸‰è§’å½¢ãƒ¡ãƒƒã‚·ãƒ¥ã‚’æç”»ã™ã‚‹æ‰‹ç¶šã
     virtual void draw(GLint pvLoc, GLint nvLoc, GLenum mode = GL_TRIANGLES);
   };
 
   /*
-  ** ‹…
+  ** çƒ
   **
-  **    OŠpŒ`‚ÌŒ`óƒf[ƒ^‚Å•\‚µ‚½Œ´“_‚É‚ ‚é‹…
+  **    ä¸‰è§’å½¢ã®å½¢çŠ¶ãƒ‡ãƒ¼ã‚¿ã§è¡¨ã—ãŸåŸç‚¹ã«ã‚ã‚‹çƒ
   */
   class GgSphere
     : public GgMesh
   {
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgSphere(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    //    ƒTƒCƒY‚ğw’è‚µ‚Ä‹…‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğì¬‚·‚é
-    //    diameter: ’¼Œa, slices: Œo“x•ûŒü‚Ì•ªŠ„”, stacks: ˆÜ“x•ûŒü‚Ì•ªŠ„”
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    //    ã‚µã‚¤ã‚ºã‚’æŒ‡å®šã—ã¦çƒã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä½œæˆã™ã‚‹
+    //    diameter: ç›´å¾„, slices: çµŒåº¦æ–¹å‘ã®åˆ†å‰²æ•°, stacks: ç·¯åº¦æ–¹å‘ã®åˆ†å‰²æ•°
     GgSphere(GLfloat diameter = 1.0f, int slices = 16, int stacks = 8)
     {
       resize(diameter, slices, stacks);
     }
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgSphere(const GgSphere &o)
       : GgMesh(o) {}
     
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgSphere &operator=(const GgSphere &o)
     {
       if (this != &o)
@@ -1266,40 +1221,40 @@ namespace gg
       return *this;
     }
 
-    // ‹…‚ÌƒTƒCƒY‚Æ•ªŠ„”‚ğ•ÏX‚·‚é
-    //    diameter: ’¼Œa, slices: Œo“x•ûŒü‚Ì•ªŠ„”, stacks: ˆÜ“x•ûŒü‚Ì•ªŠ„”
+    // çƒã®ã‚µã‚¤ã‚ºã¨åˆ†å‰²æ•°ã‚’å¤‰æ›´ã™ã‚‹
+    //    diameter: ç›´å¾„, slices: çµŒåº¦æ–¹å‘ã®åˆ†å‰²æ•°, stacks: ç·¯åº¦æ–¹å‘ã®åˆ†å‰²æ•°
     void resize(GLfloat diameter = 1.0f, int slices = 16, int stacks = 8);
   };
   
   /*
-  ** OŠpŒ`•ªŠ„‚³‚ê‚½ Alias OBJ Œ`®‚Ìƒf[ƒ^
+  ** ä¸‰è§’å½¢åˆ†å‰²ã•ã‚ŒãŸ Alias OBJ å½¢å¼ã®ãƒ‡ãƒ¼ã‚¿
   **
-  **    OŠpŒ`•ªŠ„‚³‚ê‚½ Alias OBJ Œ`®‚Ìƒf[ƒ^‚É‚æ‚éOŠpŒ`‚ÌŒ`óƒf[ƒ^
+  **    ä¸‰è§’å½¢åˆ†å‰²ã•ã‚ŒãŸ Alias OBJ å½¢å¼ã®ãƒ‡ãƒ¼ã‚¿ã«ã‚ˆã‚‹ä¸‰è§’å½¢ã®å½¢çŠ¶ãƒ‡ãƒ¼ã‚¿
   */
   class GgObj
     : public GgMesh
   {
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     virtual ~GgObj(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgObj(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    //    Alias OBJ Œ`®‚Ìƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚ñ‚ÅƒCƒ“ƒXƒ^ƒ“ƒX‚ğì¬‚·‚é
-    //    filename: ƒtƒ@ƒCƒ‹–¼, scale: 0 ‚Å‚È‚¯‚ê‚Î’†S‚ğŒ´“_‚É‚µ‚ÄŠe²•ûŒü‚Ì‘å‚«‚³‚ÌÅ‘å’l‚ğ scale ‚É‚·‚é
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    //    Alias OBJ å½¢å¼ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã‚“ã§ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ä½œæˆã™ã‚‹
+    //    filename: ãƒ•ã‚¡ã‚¤ãƒ«å, scale: 0 ã§ãªã‘ã‚Œã°ä¸­å¿ƒã‚’åŸç‚¹ã«ã—ã¦å„è»¸æ–¹å‘ã®å¤§ãã•ã®æœ€å¤§å€¤ã‚’ scale ã«ã™ã‚‹
     GgObj(const char *filename, GLfloat scale = 0.0f)
     {
       loadfile(filename, scale);
     }
 
-     // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+     // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgObj(const GgObj &o)
       : GgMesh(o) {}
 
-    // ‘ã“ü‰‰Zq
+    // ä»£å…¥æ¼”ç®—å­
     GgObj &operator=(const GgObj &o)
     {
       if (this != &o)
@@ -1310,48 +1265,48 @@ namespace gg
       return *this;
     }
     
-    // Alias OBJ Œ`®‚Ìƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚Ş
-    //    filename: ƒtƒ@ƒCƒ‹–¼, scale: 0 ‚Å‚È‚¯‚ê‚Î’†S‚ğŒ´“_‚É‚µ‚ÄŠe²•ûŒü‚Ì‘å‚«‚³‚ÌÅ‘å’l‚ğ scale ‚É‚·‚é
+    // Alias OBJ å½¢å¼ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã‚€
+    //    filename: ãƒ•ã‚¡ã‚¤ãƒ«å, scale: 0 ã§ãªã‘ã‚Œã°ä¸­å¿ƒã‚’åŸç‚¹ã«ã—ã¦å„è»¸æ–¹å‘ã®å¤§ãã•ã®æœ€å¤§å€¤ã‚’ scale ã«ã™ã‚‹
     bool loadfile(const char *filename, GLfloat scale = 0.0f);
   };
 
   /*
-  ** ŠÈˆÕƒgƒ‰ƒbƒNƒ{[ƒ‹ˆ—
+  ** ç°¡æ˜“ãƒˆãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ«å‡¦ç†
   */
   class GgTrackball
   {
-    int cx, cy;       // ƒhƒ‰ƒbƒOŠJnˆÊ’u
-    bool drag;        // ƒhƒ‰ƒbƒO’†‚©”Û‚©
-    float sx, sy;     // ƒ}ƒEƒX‚Ìâ‘ÎˆÊ’u¨ƒEƒBƒ“ƒhƒE“à‚Å‚Ì‘Š‘ÎˆÊ’u‚ÌŠ·ZŒW”
-    GgQuaternion cq;  // ‰ñ“]‚Ì‰Šú’l (lŒ³”)
-    GgQuaternion tq;  // ƒhƒ‰ƒbƒO’†‚Ì‰ñ“] (lŒ³”)
-    GLfloat rt[16];   // ‰ñ“]‚Ì•ÏŠ·s—ñ
+    int cx, cy;       // ãƒ‰ãƒ©ãƒƒã‚°é–‹å§‹ä½ç½®
+    bool drag;        // ãƒ‰ãƒ©ãƒƒã‚°ä¸­ã‹å¦ã‹
+    float sx, sy;     // ãƒã‚¦ã‚¹ã®çµ¶å¯¾ä½ç½®â†’ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å†…ã§ã®ç›¸å¯¾ä½ç½®ã®æ›ç®—ä¿‚æ•°
+    GgQuaternion cq;  // å›è»¢ã®åˆæœŸå€¤ (å››å…ƒæ•°)
+    GgQuaternion tq;  // ãƒ‰ãƒ©ãƒƒã‚°ä¸­ã®å›è»¢ (å››å…ƒæ•°)
+    GLfloat rt[16];   // å›è»¢ã®å¤‰æ›è¡Œåˆ—
 
   public:
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     ~GgTrackball(void) {}
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     GgTrackball(void);
 
-    // ƒgƒ‰ƒbƒNƒ{[ƒ‹ˆ—‚Ì”ÍˆÍw’è
-    //    ƒEƒBƒ“ƒhƒE‚ÌƒŠƒTƒCƒY‚ÉŒÄ‚Ño‚·
+    // ãƒˆãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ«å‡¦ç†ã®ç¯„å›²æŒ‡å®š
+    //    ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ãƒªã‚µã‚¤ã‚ºæ™‚ã«å‘¼ã³å‡ºã™
     void region(int w, int h);
 
-    // ƒgƒ‰ƒbƒNƒ{[ƒ‹ˆ—‚ÌŠJn
-    //    ƒ}ƒEƒX‚Ìƒhƒ‰ƒbƒOŠJniƒ}ƒEƒXƒ{ƒ^ƒ“‚ğ‰Ÿ‚µ‚½‚Æ‚«j‚ÉŒÄ‚Ño‚·
+    // ãƒˆãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ«å‡¦ç†ã®é–‹å§‹
+    //    ãƒã‚¦ã‚¹ã®ãƒ‰ãƒ©ãƒƒã‚°é–‹å§‹æ™‚ï¼ˆãƒã‚¦ã‚¹ãƒœã‚¿ãƒ³ã‚’æŠ¼ã—ãŸã¨ãï¼‰ã«å‘¼ã³å‡ºã™
     void start(int x, int y);
 
-    // ‰ñ“]‚Ì•ÏŠ·s—ñ‚ÌŒvZ
-    //    ƒ}ƒEƒX‚Ìƒhƒ‰ƒbƒO’†‚ÉŒÄ‚Ño‚·
+    // å›è»¢ã®å¤‰æ›è¡Œåˆ—ã®è¨ˆç®—
+    //    ãƒã‚¦ã‚¹ã®ãƒ‰ãƒ©ãƒƒã‚°ä¸­ã«å‘¼ã³å‡ºã™
     void motion(int x, int y);
 
-    // ƒgƒ‰ƒbƒNƒ{[ƒ‹ˆ—‚Ì’â~
-    //    ƒ}ƒEƒX‚Ìƒhƒ‰ƒbƒOI—¹iƒ}ƒEƒXƒ{ƒ^ƒ“‚ğ—£‚µ‚½‚Æ‚«j‚ÉŒÄ‚Ño‚·
+    // ãƒˆãƒ©ãƒƒã‚¯ãƒœãƒ¼ãƒ«å‡¦ç†ã®åœæ­¢
+    //    ãƒã‚¦ã‚¹ã®ãƒ‰ãƒ©ãƒƒã‚°çµ‚äº†æ™‚ï¼ˆãƒã‚¦ã‚¹ãƒœã‚¿ãƒ³ã‚’é›¢ã—ãŸã¨ãï¼‰ã«å‘¼ã³å‡ºã™
     void stop(int x, int y);
 
-    // Œ»İ‚Ì‰ñ“]‚Ì•ÏŠ·s—ñ‚ğ“¾‚é
+    // ç¾åœ¨ã®å›è»¢ã®å¤‰æ›è¡Œåˆ—ã‚’å¾—ã‚‹
     const GLfloat *get(void) const
     {
       return rt;

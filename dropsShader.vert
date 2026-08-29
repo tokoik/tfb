@@ -1,20 +1,40 @@
-#version 120
+ï»¿ï»¿#version 120
+
 //
+
 // simple.vert
+
 //
+
 attribute vec3 position, velocity;
+
 uniform mat4 transformMatrix;
+
 uniform float gravity;
+
 varying vec3 pos, vel;
+
 const float tstep = 1.0;
+
  
+
 void main(void)
+
 {
+
   gl_Position = transformMatrix * vec4(position, 1.0);
-  vel = velocity + vec3(0.0, gravity, 0.0) * tstep;     // ‘¬“x‚É‰Á‘¬“x~ŠÔ‚ğ‰Á‚¦‚é
-  pos = position + vel * tstep;                         // “_‚ÌˆÊ’u‚ğˆÚ“®‚·‚é
-  if (pos.y < -1.0) {                                   // “_‚ª”ÍˆÍŠO‚Éo‚½‚ç
-    pos.y += 2.0;                                       // ˆÊ’u‚ğ”½‘Î‘¤‚É–ß‚·
-    vel = vec3(0.0, 0.0, 0.0);                          // ‘¬“x‚ğ 0 ‚É‚·‚é
+
+  vel = velocity + vec3(0.0, gravity, 0.0) * tstep;     // é€Ÿåº¦ã«åŠ é€Ÿåº¦Ã—æ™‚é–“ã‚’åŠ ãˆã‚‹
+
+  pos = position + vel * tstep;                         // ç‚¹ã®ä½ç½®ã‚’ç§»å‹•ã™ã‚‹
+
+  if (pos.y < -1.0) {                                   // ç‚¹ãŒç¯„å›²å¤–ã«å‡ºãŸã‚‰
+
+    pos.y += 2.0;                                       // ä½ç½®ã‚’åå¯¾å´ã«æˆ»ã™
+
+    vel = vec3(0.0, 0.0, 0.0);                          // é€Ÿåº¦ã‚’ 0 ã«ã™ã‚‹
+
   }
+
 }
+
