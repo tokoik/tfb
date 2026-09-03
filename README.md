@@ -10,8 +10,8 @@ OpenGL の Transform Feedback 機能を用いて、バーテックスシェー�
 
 本プログラムは、以下のブログ記事の解説のために提供されています。
 
-- [Transform Feedback の利用](https://tokoik.github.io/blog/2011/11/21/glsl.html)
-- [Transform Feedback メモ](https://tokoik.github.io/blog/2011/08/18/memo.html)
+- [Transform Feedback の利用](https://tokoik.github.io/blog/2011-11-21.html)
+- [Transform Feedback メモ](https://tokoik.github.io/blog/2011-08-18.html)
 
 
 ## 動作環境
