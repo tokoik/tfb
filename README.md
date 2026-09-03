@@ -1,10 +1,18 @@
 # tfb
 
+## 1. 概要
+
 OpenGL の Transform Feedback 機能を用いて、バーテックスシェーダの計算結果を直接頂点バッファオブジェクト (VBO) に書き戻すことで、GPU 単独で頂点属性（粒子の位置・速度など）を更新・アニメーションさせるサンプルプログラムです。
 
 本リポジトリには 2 つのビルドターゲットが含まれています：
 - **`tfb1`**: 基本的な Transform Feedback の仕組みを解説したプログラム（初期版）
 - **`tfb`**: Transform Feedback とオブジェクト指向的な設計を組み合わせ、複数の粒子属性を管理するプログラム（オブジェクト指向化版）
+
+本プログラムは、以下のブログ記事の解説のために提供されています。
+
+- [Transform Feedback の利用](https://tokoik.github.io/blog/2011/11/21/glsl.html)
+- [Transform Feedback メモ](https://tokoik.github.io/blog/2011/08/18/memo.html)
+
 
 ## 動作環境
 
